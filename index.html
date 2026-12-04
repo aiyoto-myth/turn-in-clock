@@ -73,13 +73,18 @@ textarea{min-height:64px;resize:vertical}
 .lane .on input{width:20px;height:20px}
 .last{margin:0;padding:8px 12px;background:#fff3c4;border-bottom:1px solid var(--line);font-size:15px}
 .steps{padding:0 8px}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 78px 124px 36px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid #eadfca}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 78px 136px 36px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid #eadfca}
 .srow.head{border-top:0;font-size:13px;font-weight:700;color:var(--ink2);padding:6px 0 0}
 .phint{display:none;font-size:14px;margin:8px 0 2px}
 .srow input{min-height:38px;padding:6px 8px}
 .srow .bf{font-variant-numeric:tabular-nums}
 .srow .ckc{display:flex;flex-direction:column}
 .srow .dl{font-size:13px;font-weight:700;color:var(--ink2);margin-top:1px}
+.srow .bfc{display:flex;align-items:center;gap:4px}
+.srow .bfc small{display:none;font-size:13px;font-weight:700;color:var(--ink2)}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.quick .btn.ghost{background:transparent;color:#fbf2e4;border-color:#bfb2a2}
+.lane .turnrow select{width:auto;min-height:40px;padding:6px 8px}
 .srow.bad input.bf{border-color:var(--warn);background:var(--warnBg)}
 .addStep{margin:8px 10px 12px}
 .sheetWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:12px}
@@ -127,8 +132,8 @@ textarea{min-height:64px;resize:vertical}
 .err{color:var(--warn);font-weight:700}
 #proSec .err{color:#ffb4a0}
 footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);padding-top:14px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);font-size:16px;z-index:60;display:none}
-#toast.on{display:block}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);font-size:16px;z-index:60;display:none;align-items:center}
+#toast.on{display:flex}
 #teamBar{background:#fff3c4;border-bottom:2px solid #e2c95a}
 #teamBar .in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #teamBar p{margin:0;flex:1 1 320px}
@@ -163,7 +168,9 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
   #proSec .cols,.plans{grid-template-columns:1fr}
   .board li,#liveView ol li{grid-template-columns:86px auto 1fr;gap:8px;padding-left:10px;padding-right:10px}
   .board li .t,#liveView ol li .t{font-size:21px}
-  .srow{grid-template-columns:76px minmax(0,1fr) 36px;grid-template-areas:"lab lab x" "bf ck ck"}
+  .srow{grid-template-columns:118px minmax(0,1fr) 36px;grid-template-areas:"lab lab x" "bf ck ck"}
+  .srow .bfc small{display:inline}
+  .srow .bf{width:64px}
   .srow .lab{grid-area:lab} .srow .bfc{grid-area:bf} .srow .ckc{grid-area:ck;flex-direction:row;align-items:center;gap:8px} .srow .xc{grid-area:x}
   .srow.head{display:none}
   .phint{display:block}
@@ -192,12 +199,14 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
 </head>
 <body>
 <div id="teamBar" hidden><div class="in"><p id="teamMsg"></p><button class="btn small" id="btnTeamUse">Use this timeline</button><button class="btn ghost small" id="btnTeamKeep">Keep mine</button></div></div>
+<p id="inApp" hidden class="note warn" style="margin:0;border-radius:0">You're in an app's built-in browser, which may forget your timeline. Open this page in Safari or Chrome to keep it.</p>
 <header class="top"><div class="in">
   <div>
     <h1>Turn-In <b>Clock</b></h1>
     <p>Your BBQ contest timeline, counted back from turn-in. Put every meat on one clock, see where two jobs land at once, print it for the trailer, let it ring during the cook, and fix it when the scores come back.</p>
+    <div class="quick"><button class="btn" id="btnLive2">Start the clock</button><button class="btn ghost" id="btnPrint2">Print the sheet</button></div>
   </div>
-  <div class="stub" aria-hidden="true">KCBS<span>12:00</span>12:30 · 1:00 · 1:30</div>
+  <div class="stub" aria-hidden="true">Typical day<span>12:00</span>12:30 · 1:00 · 1:30</div>
 </div></header>
 <main>
   <section aria-labelledby="hContest">
@@ -234,7 +243,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
         <button class="btn ghost" id="btnPrint">Print the trailer sheet</button>
         <button class="btn ghost" id="btnTeam">Copy a link for the team</button>
         <button class="btn ghost pro" id="btnIcs">Add to phone calendar</button>
-        <p>Every step as a calendar alarm, so it rings overnight with the phone locked.</p>
+        <p>Every step as an iPhone or Mac Calendar alarm, so it rings overnight with the phone locked.</p>
       </div>
     </div>
   </section>
@@ -246,6 +255,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
       <div class="scoreGrid" id="scoreGrid"></div>
       <div class="row"><div class="f"><label for="sNote">The whole day (weather, cooker, what went wrong)</label><textarea id="sNote" maxlength="600"></textarea></div></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="btnSaveLog">Save to my logbook</button><button class="btn ghost pro" id="btnCsv">Download the season (CSV)</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnBackup">Download a backup</button><button class="btn ghost small" id="btnRestore">Restore a backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
       <p id="logMsg" aria-live="polite" style="margin-top:8px"></p>
     </div>
     <div class="log" id="logList"></div>
@@ -256,7 +266,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
       <div>
         <h2 id="hPro">Pro: alarms all night, and every contest kept</h2>
         <ul>
-          <li><b>Phone calendar alarms.</b> Every step goes into your phone's calendar with its own alarm, so the 2 AM "pork on" rings with the phone locked and the screen off.</li>
+          <li><b>Calendar alarms (iPhone, iPad, Mac).</b> Every step goes into Apple Calendar with its own alarm, so the 2 AM "pork on" rings with the phone locked. Google Calendar drops alarms from calendar files, so on Android keep the clock screen open instead.</li>
           <li><b>The whole season in the logbook.</b> Free keeps <span id="freeN">1</span> contest; Pro keeps every one, with each meat's last score and note next to it when you plan the next.</li>
           <li><b>Your season as a spreadsheet</b> (CSV): every contest, meat, score, place and note.</li>
         </ul>
@@ -282,7 +292,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
   </section>
 
   <footer class="site">
-    <p><b>Your timelines stay in this browser.</b> Nothing you type is uploaded; it's saved on this device so it's here next time. The team link carries the timeline inside the link itself.</p>
+    <p><b>Your timelines stay in this browser.</b> Nothing you type is uploaded; it's saved on this device. iPhone Safari can clear it after 7 days without a visit, so download a backup after each contest (or add this page to your Home Screen). The team link carries the timeline inside the link itself.</p>
     <p>Turn-In Clock is made by Sam's Bench · <a href="https://samsbench.com/">samsbench.com</a>. Not affiliated with KCBS or any sanctioning body.</p>
     <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
   </footer>
@@ -293,8 +303,8 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
     <div class="row"><button class="btn ghost small" id="btnSound" aria-pressed="true">Sound on</button><button class="btn ghost small" id="btnTest">Test the alarm</button><button class="btn ghost small" id="btnLiveClose">Close</button></div></div>
   <div class="now" id="liveNow">--:--</div>
   <p class="warnline" id="liveWarn"></p>
-  <div class="due" id="liveDue"></div>
   <div class="nextBox" id="liveNext"></div>
+  <div class="due" id="liveDue"></div>
   <ol id="liveList"></ol>
 </div></div>
 <div id="printArea"></div>
@@ -306,17 +316,20 @@ var TIC = (function(){
   'use strict';
   var DAY = 1440;
 
-  /* "5:30", "5h30", "5h", "5", "90m", "0:15", "1:5" -> minutes. Hours may be fractional ("1.5"). null when unreadable or > 72 h. */
+  /* hours:minutes before turn-in -> minutes. null when unreadable or > 72 h. Phones without a ":" key (r1 #1):
+     "3.30" / "3 30" = 3:30 (two digits after the dot or space are minutes), "1.5" = 1:30 (one digit = decimal hours),
+     "330" / "1530" = 3:30 / 15:30, a bare 1-24 = hours, a bare 25-99 = minutes, "90m" = 90 min, "5h30" = 5:30. Minutes need two digits. */
   function parseHM(s){
-    s = String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '');
+    s = String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
     if(!s) return null;
     var m, v = null;
-    if((m = /^(\d{1,2}):(\d{1,2})$/.exec(s))) v = +m[1] * 60 + +m[2];
-    else if((m = /^(\d{1,2})h(?:(\d{1,2})m?)?$/.exec(s))) v = +m[1] * 60 + (m[2] ? +m[2] : 0);
-    else if((m = /^(\d{1,4})m(?:in)?$/.exec(s))) v = +m[1];
-    else if((m = /^(\d{1,2}(?:\.\d{1,2})?)$/.exec(s))) v = Math.round(parseFloat(m[1]) * 60);
+    if((m = /^(\d{1,2})\s?[:.\s]\s?(\d{2})$/.exec(s))) v = +m[2] > 59 ? null : +m[1] * 60 + +m[2];
+    else if((m = /^(\d{1,2})\.(\d)$/.exec(s))) v = +m[1] * 60 + +m[2] * 6;
+    else if((m = /^(\d{1,2}) ?h(?: ?(\d{1,2}) ?m?)?$/.exec(s))) v = (m[2] && +m[2] > 59) ? null : +m[1] * 60 + (m[2] ? +m[2] : 0);
+    else if((m = /^(\d{1,4}) ?m(?:in)?$/.exec(s))) v = +m[1];
+    else if((m = /^(\d{1,2})(\d{2})$/.exec(s))) v = +m[2] > 59 ? null : +m[1] * 60 + +m[2];
+    else if((m = /^(\d{1,2})$/.exec(s))) v = +m[1] <= 24 ? +m[1] * 60 : +m[1];
     if(v === null || !isFinite(v) || v < 0 || v > 72 * 60) return null;
-    if((m = /^(\d{1,2}):(\d{1,2})$/.exec(s)) && +m[2] > 59) return null;
     return v;
   }
   function fmtHM(min){ min = Math.round(min); var neg = min < 0; min = Math.abs(min); return (neg ? '-' : '') + Math.floor(min / 60) + ':' + ('0' + (min % 60)).slice(-2); }
@@ -380,40 +393,48 @@ var TIC = (function(){
   function nextFrom(c, date, name){ var n = clone(c); n.id = id('c'); n.date = date || ''; n.name = name || ''; n.from = c.id; return n; }
 
   function str(x, n){ return String(x == null ? '' : x).slice(0, n); }
+  function clean(x){ return String(x).replace(/[\u0000-\u001f\u007f]+/g, ' '); }   // no control characters (r1 #17: a bare CR broke the .ics)
   /* clean anything read from storage or a shared link; returns null when it isn't a contest */
   function sane(c){
     if(!c || typeof c !== 'object' || !Array.isArray(c.meats)) return null;
-    var out = {v:1, id:/^[A-Za-z0-9]{1,24}$/.test(c.id || '') ? c.id : id('c'), name:str(c.name, 80), date:isoValid(c.date) ? c.date : '',
+    var out = {v:1, id:/^[A-Za-z0-9]{1,24}$/.test(c.id || '') ? c.id : id('c'), name:clean(str(c.name, 80)), date:isoValid(c.date) ? c.date : '',
       gap:str(c.gap, 4) || '10', heads:str(c.heads, 4) || '5', meats:[]};
     if(c.from && /^[A-Za-z0-9]{1,24}$/.test(c.from)) out.from = c.from;
     c.meats.slice(0, 12).forEach(function(m){
       if(!m || typeof m !== 'object') return;
-      var mm = {id:/^[A-Za-z0-9]{1,24}$/.test(m.id || '') ? m.id : id('m'), key:str(m.key, 16), name:str(m.name, 40) || 'Meat', turn:str(m.turn, 10), on:m.on !== false, steps:[]};
+      var key = str(m.key, 16); if(!/^[a-z]{0,16}$/.test(key)) key = '';
+      var mm = {id:/^[A-Za-z0-9]{1,24}$/.test(m.id || '') ? m.id : id('m'), key:key, name:clean(str(m.name, 40)) || 'Meat', turn:str(m.turn, 10), day:+m.day === -1 ? -1 : 0, on:m.on !== false, steps:[]};
       (Array.isArray(m.steps) ? m.steps : []).slice(0, 40).forEach(function(s){
         if(!s || typeof s !== 'object') return;
-        mm.steps.push({id:/^[A-Za-z0-9]{1,24}$/.test(s.id || '') ? s.id : id('s'), label:str(s.label, 80), before:str(s.before, 10), done:!!s.done});
+        mm.steps.push({id:/^[A-Za-z0-9]{1,24}$/.test(s.id || '') ? s.id : id('s'), label:clean(str(s.label, 80)), before:str(s.before, 10)});
       });
       out.meats.push(mm);
     });
     return out;
   }
 
-  /* every step on one clock. min = minutes after midnight of turn-in day (negative = the day before). Bad times are listed in `bad`. */
+  /* every step on one clock. min = minutes after midnight of turn-in day on the wall clock (negative = the day before).
+     With a date, each step is turn-in instant minus `before` in real time, then read back on the local wall clock, so a
+     cook over a DST change keeps its real length and the board, the alarms and the calendar agree (r1 #11). Bad times go in `bad`. */
+  function turnMin(m){ var t = parseClock(m.turn); return t === null ? null : t + (m.day === -1 ? -DAY : 0); }
+  function wallMin(date, ms){ var d = new Date(ms), base = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)), here = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); return Math.round((here - base) / 864e5) * DAY + d.getHours() * 60 + d.getMinutes(); }
   function timeline(c){
-    var rows = [], bad = [];
+    var rows = [], bad = [], dated = isoValid(c.date), dst = false;
     c.meats.forEach(function(m, mi){
       if(!m.on) return;
-      var turn = parseClock(m.turn);
+      var turn = turnMin(m);
       if(turn === null){ bad.push({meat:m.id, what:'turn', name:m.name}); return; }
+      var tAt = dated ? when(c.date, turn).getTime() : 0;
+      function at(b){ if(!dated) return turn - b; var w = wallMin(c.date, tAt - b * 6e4); if(w !== turn - b) dst = true; return w; }
       m.steps.forEach(function(s, si){
         var b = parseHM(s.before);
         if(b === null){ if(String(s.before).trim() || String(s.label).trim()) bad.push({meat:m.id, step:s.id, what:'before', name:m.name, label:s.label}); return; }
-        rows.push({meat:m.id, mi:mi, meatName:m.name, step:s.id, si:si, label:s.label || '(step)', before:b, min:turn - b, turn:turn});
+        rows.push({meat:m.id, mi:mi, meatName:m.name, step:s.id, si:si, label:s.label || '(step)', before:b, min:at(b), turn:turn});
       });
       rows.push({meat:m.id, mi:mi, meatName:m.name, step:'turn-' + m.id, si:999, label:m.name + ' turn-in', before:0, min:turn, turn:turn, isTurn:true});
     });
     rows.sort(function(a, b){ return a.min - b.min || (a.isTurn ? 1 : 0) - (b.isTurn ? 1 : 0) || a.mi - b.mi || a.si - b.si; });
-    return {rows:rows, bad:bad};
+    return {rows:rows, bad:bad, dst:dst};
   }
 
   /* two jobs for different meats closer than `gap` minutes = somebody has two places to be. Turn-ins themselves count as jobs. */
@@ -431,7 +452,7 @@ var TIC = (function(){
   /* turn-ins closer than 10 minutes, or out of order against a known order, are almost always a typo */
   function turnWarnings(c){
     var w = [], on = c.meats.filter(function(m){ return m.on; });
-    var t = on.map(function(m){ return {m:m, t:parseClock(m.turn)}; }).filter(function(x){ return x.t !== null; }).sort(function(a, b){ return a.t - b.t; });
+    var t = on.map(function(m){ return {m:m, t:turnMin(m)}; }).filter(function(x){ return x.t !== null; }).sort(function(a, b){ return a.t - b.t; });
     for(var i = 1; i < t.length; i++) if(t[i].t - t[i - 1].t < 10) w.push(t[i - 1].m.name + ' and ' + t[i].m.name + ' turn in ' + (t[i].t - t[i - 1].t) + ' min apart');
     return w;
   }
@@ -484,7 +505,7 @@ var TIC = (function(){
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//samsbench//Turn-In Clock//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc((c.name || 'Contest') + ' timeline')];
     rows.forEach(function(r){
       var d = when(c.date, r.min);
-      L.push('BEGIN:VEVENT', 'UID:' + c.id + '-' + r.step + '@samsbench.com', 'DTSTAMP:' + utc, 'DTSTART:' + stamp(d), 'DURATION:PT5M',
+      L.push('BEGIN:VEVENT', 'UID:' + c.id + '-' + c.date.replace(/-/g, '') + '-' + r.step + '@samsbench.com', 'DTSTAMP:' + utc, 'SEQUENCE:' + Math.floor(now.getTime() / 60000 - 29000000), 'DTSTART:' + stamp(d), 'DURATION:PT5M',
         'SUMMARY:' + icsEsc((r.isTurn ? 'TURN-IN: ' : '') + r.label + (r.isTurn ? '' : ' (' + r.meatName + ')')),
         'DESCRIPTION:' + icsEsc(r.isTurn ? r.meatName + ' turn-in at ' + clock12(r.min) : fmtHM(r.before) + ' before ' + r.meatName + ' turn-in (' + clock12(r.turn) + ')'),
         'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(r.label), 'TRIGGER:PT0M', 'END:VALARM');
@@ -507,8 +528,8 @@ var TIC = (function(){
     return decodeURIComponent(escape(bytes));
   }
   function pack(c){
-    return b64u(JSON.stringify({n:c.name, d:c.date, g:c.gap, h:c.heads, m:c.meats.map(function(m){
-      return [m.name, m.turn, m.on ? 1 : 0, m.steps.map(function(s){ return [s.label, s.before]; }), m.key];
+    return b64u(JSON.stringify({i:c.id, n:c.name, d:c.date, g:c.gap, h:c.heads, m:c.meats.map(function(m){
+      return [m.name, m.turn, m.on ? 1 : 0, m.steps.map(function(s){ return [s.label, s.before, s.id]; }), m.key, m.day === -1 ? -1 : 0, m.id];
     })}));
   }
   function unpack(s){
@@ -516,8 +537,8 @@ var TIC = (function(){
       if(String(s).length > 20000) return null;
       var o = JSON.parse(unb64u(s));
       if(!o || !Array.isArray(o.m)) return null;
-      return sane({name:o.n, date:o.d, gap:o.g, heads:o.h, meats:o.m.map(function(m){
-        return {name:m[0], turn:m[1], on:m[2] !== 0, key:m[4], steps:(Array.isArray(m[3]) ? m[3] : []).map(function(s){ return {label:s[0], before:s[1]}; })};
+      return sane({id:o.i, name:o.n, date:o.d, gap:o.g, heads:o.h, meats:o.m.map(function(m){
+        return {id:m[6], name:m[0], turn:m[1], on:m[2] !== 0, key:m[4], day:m[5], steps:(Array.isArray(m[3]) ? m[3] : []).map(function(s){ return {label:s[0], before:s[1], id:s[2]}; })};
       })});
     }catch(e){ return null; }
   }
@@ -531,12 +552,13 @@ var TIC = (function(){
     if(pl && !/^\d{1,4}$/.test(pl)) pl = '';
     return (sc || pl || note.trim()) ? {score:sc, place:pl, note:note} : null;
   }
-  /* the latest earlier entry with a score or note for the same meat (matched by key, then by name) */
-  function lastFor(log, meat, beforeId){
-    for(var i = log.length - 1; i >= 0; i--){
-      var e = log[i]; if(e.id === beforeId) continue;
-      var hit = null;
-      (e.contest && e.contest.meats || []).forEach(function(m){ if(!hit && ((meat.key && m.key === meat.key) || m.name.toLowerCase() === meat.name.toLowerCase()) && e.scores && e.scores[m.id]) hit = {entry:e, s:e.scores[m.id]}; });
+  /* the latest other entry (by contest date, then save time) with a score or note for the same meat (matched by key, then name).
+     The contest on screen is skipped (r1 #15). */
+  function lastFor(log, meat, curId){
+    var list = log.filter(function(e){ return e.contest && e.contest.id !== curId; }).slice().sort(function(a, b){ return (a.contest.date || '').localeCompare(b.contest.date || '') || (a.saved || 0) - (b.saved || 0); });
+    for(var i = list.length - 1; i >= 0; i--){
+      var e = list[i], hit = null;
+      (e.contest.meats || []).forEach(function(m){ if(!hit && ((meat.key && m.key === meat.key) || m.name.toLowerCase() === meat.name.toLowerCase()) && e.scores && Object.prototype.hasOwnProperty.call(e.scores, m.id)) hit = {entry:e, s:e.scores[m.id]}; });
       if(hit) return hit;
     }
     return null;
@@ -544,12 +566,12 @@ var TIC = (function(){
   function logCsv(log){
     var rows = [['Contest', 'Date', 'Meat', 'Turn-in', 'Score', 'Place', 'Note']];
     log.forEach(function(e){ (e.contest.meats || []).forEach(function(m){ var s = e.scores && e.scores[m.id]; if(s) rows.push([e.contest.name, e.contest.date, m.name, m.turn, s.score, s.place, s.note]); }); });
-    return rows.map(function(r){ return r.map(function(v){ v = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+    return rows.map(function(r){ return r.map(function(v){ v = String(v == null ? '' : v); if(/^[=+@\t\r]/.test(v) || /^-[\d(=+@-]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
   }
 
   return {parseHM:parseHM, fmtHM:fmtHM, parseClock:parseClock, clock12:clock12, clock24:clock24, dayOffset:dayOffset, dayLabel:dayLabel,
     isoValid:isoValid, isoAdd:isoAdd, weekday:weekday, MEATS:MEATS, blankContest:blankContest, nextFrom:nextFrom, clone:clone, sane:sane, id:id,
-    timeline:timeline, clashes:clashes, turnWarnings:turnWarnings, when:when, live:live, alarmsBetween:alarmsBetween, ics:ics, fold:fold,
+    timeline:timeline, turnMin:turnMin, clashes:clashes, turnWarnings:turnWarnings, when:when, live:live, alarmsBetween:alarmsBetween, ics:ics, fold:fold,
     pack:pack, unpack:unpack, cleanScore:cleanScore, lastFor:lastFor, logCsv:logCsv};
 })();
 /*CORE-END*/
@@ -587,13 +609,25 @@ function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.pars
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 function seenVias(){ var a = lsGet('tic.vias', []); return Array.isArray(a) ? a : []; }
 var PENDING_S = '';   // pass-on code waiting for real use in this browser
+/* r1 #21: a browser that once ran ?via=selftest stays a test browser until ?via=selftest-off, whatever link it opens next,
+   so a tester clicking a real letter link neither counts nor marks that code as seen. */
+var STICKY_TEST = false;
+try{
+  var q0 = new URLSearchParams(location.search), v0 = (q0.get('via') || '').toLowerCase();
+  if(v0 === 'selftest-off') localStorage.removeItem('tic.selftest');
+  else if(v0.indexOf('selftest') === 0) localStorage.setItem('tic.selftest', v0.replace(/[^a-z0-9-]/g, '').slice(0, 20));
+  else if(localStorage.getItem('tic.selftest')) STICKY_TEST = true;
+}catch(e){}
 var SRC = (function(){
   var q, v = '';
   try{ q = new URLSearchParams(location.search); v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  if(STICKY_TEST){ var t = 'selftest'; try{ t = localStorage.getItem('tic.selftest') || t; if(t === '1') t = 'selftest'; }catch(e){} VIA_EV = ''; return t; }
+  if(v === 'selftest-off') v = '';
   VIA_EV = v;
   try{
     var m = OWN_RE.exec(v), seen = seenVias();
     var shared = lsGet('tic.shared', []); if(!Array.isArray(shared)) shared = [];
+    var landed = lsGet('tic.sland', []); if(!Array.isArray(landed)) landed = [];
     if(m && !m[2]){
       if(seen.indexOf(v) < 0){ seen.push(v); lsSet('tic.vias', seen.slice(-20)); if(shared.indexOf(v) >= 0) UNSHARE = v; }   // this browser fired via-<v>-s before: it was the recipient
       else VIA_EV = '';   // own code again: counted once per browser
@@ -602,7 +636,8 @@ var SRC = (function(){
       var own = v.slice(0, -2);
       if(seen.indexOf(own) >= 0){ VIA_EV = ''; v = own; }   // their own pass-on link: still their own visit
       else {
-        VIA_EV = (m[1] === 'tcb' ? 'tcbshare' : 'tcshare');
+        VIA_EV = landed.indexOf(own) < 0 ? (m[1] === 'tcb' ? 'tcbshare' : 'tcshare') : '';   // group landing, once per browser per code
+        if(landed.indexOf(own) < 0){ landed.push(own); lsSet('tic.sland', landed.slice(-20)); }
         if(shared.indexOf(own) < 0){ var p = lsGet('tic.pendS', null); if(!p || p.v !== own) lsSet('tic.pendS', {v:own, t:Date.now()}); }
       }
     }
@@ -621,37 +656,44 @@ function shareLink(){ var p = passCode(); return SITE + '?via=' + (p || 'share')
 var FUNNEL_EV = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'print':1, 'team-link':1, 'live-start':1, 'alarm-rang':1, 'log-saved':1, 'next-contest':1,
   'open-team':1, 'team-used':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1, 'return-visit':1};
 var ALL_EVENTS = ['tool-start','timeline-made','timeline-used','print','team-link','live-start','alarm-rang','ics','log-saved','next-contest','csv','open-team','team-used',
-  'meat-added','step-added','new-contest','sound-test','return-visit','pro-view','pro-limit','buy-click','buy-once','buy-year','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
+  'meat-added','step-added','new-contest','sound-test','return-visit','backup','restore','pro-view','pro-limit','buy-click','buy-once','buy-year','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
+/* r1 #21: these count once per browser, not once per page load (kept in localStorage tic.once) */
+var ONCE_EVER = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'team-used':1, 'live-start':1, 'alarm-rang':1, 'log-saved':1, 'next-contest':1, 'return-visit':1, 'pro-view':1, 'share-copy':1, 'team-link':1, 'print':1, 'ics':1};
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;   // self-tests send only "<event>.selftest*" (marketing/TESTS.md)
-try{ if(SELFTEST) localStorage.setItem('tic.selftest', '1'); else if(localStorage.getItem('tic.selftest') === '1' && !SRC) SELFTEST = true; }catch(e){}
 var SKIP = false; try{ SKIP = localStorage.getItem('skipgc') === 't'; }catch(e){}
 function track(name){
   if(SKIP) return;
   try{
-    if(SELFTEST){ if(name.indexOf('via-') !== 0) name = name + '.' + (SRC || 'selftest'); QUEUE.push(name); drain(); return; }
+    if(SELFTEST){ if(name.indexOf('via-') !== 0 || STICKY_TEST) name = name + '.' + SRC; QUEUE.push(name); drain(); return; }
     if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
     QUEUE.push(name); drain();
   }catch(e){}
 }
-/* One hit every 700 ms; the first waits 1.5 s after count.js loads (GoatCounter takes ~4/s per IP+UA and drops the rest). */
+/* One hit every 700 ms; the first waits 1.5 s after count.js loads (GoatCounter takes ~4/s per IP+UA and drops the rest).
+   If count.js is slow, the queue waits for its onload (r1 #21) instead of giving up. */
 var GC_WAIT = 0;
 function drain(){
   if(SENDING || !QUEUE.length) return;
-  if(!(window.goatcounter && window.goatcounter.count)){ if(++GC_WAIT > 40) return; SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }   // blocked for 16 s: give up quietly
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++GC_WAIT > 40) return; SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
   if(!GC_READY){ GC_READY = Date.now(); }
   if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
   var n = QUEUE.shift(); SENDING = true;
   try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
   setTimeout(function(){ SENDING = false; drain(); }, 700);
 }
-function trackOnce(name){ if(HUSH || ONCE[name]) return; ONCE[name] = 1; track(name); }
+function onceSeen(name){ var o = lsGet('tic.once', {}); return !!(o && typeof o === 'object' && o[name]); }
+function trackOnce(name){
+  if(HUSH || ONCE[name]) return; ONCE[name] = 1;
+  if(ONCE_EVER[name] && !SELFTEST){ if(onceSeen(name)) return; var o = lsGet('tic.once', {}); if(!o || typeof o !== 'object') o = {}; o[name] = 1; lsSet('tic.once', o); }
+  track(name);
+}
 
 /* ---------- state ---------- */
 function isoToday(){ var d = new Date(nowMs()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var S = load();
 function load(){
-  var st = lsGet(KEY, null), out = {v:1, cur:null, log:[], done:{}, edits:0, firstDay:'', usedDay:''};
+  var st = lsGet(KEY, null), out = {v:1, cur:null, log:[], done:{}, edits:0, firstDay:'', usedDay:'', fromTeam:false, curEdited:false};
   if(st && st.v === 1){
     out.cur = TIC.sane(st.cur);
     out.log = (Array.isArray(st.log) ? st.log : []).slice(-400).map(function(e){
@@ -660,14 +702,23 @@ function load(){
       var sc = {}; if(e.scores && typeof e.scores === 'object') Object.keys(e.scores).forEach(function(k){ if(/^[A-Za-z0-9]{1,24}$/.test(k)){ var v = TIC.cleanScore(e.scores[k]); if(v) sc[k] = v; } });
       return {id:/^[A-Za-z0-9]{1,24}$/.test(e.id || '') ? e.id : TIC.id('l'), saved:+e.saved || 0, contest:c, scores:sc, note:String(e.note || '').slice(0, 600)};
     }).filter(Boolean);
-    if(st.done && typeof st.done === 'object') Object.keys(st.done).slice(-40).forEach(function(k){ if(/^[A-Za-z0-9]{1,24}$/.test(k) && st.done[k] && typeof st.done[k] === 'object') out.done[k] = st.done[k]; });
+    if(st.done && typeof st.done === 'object') Object.keys(st.done).slice(-40).forEach(function(k){ if(/^[A-Za-z0-9_-]{1,40}$/.test(k) && st.done[k] && typeof st.done[k] === 'object') out.done[k] = st.done[k]; });
     out.edits = +st.edits || 0; out.firstDay = String(st.firstDay || '').slice(0, 10); out.usedDay = String(st.usedDay || '').slice(0, 10);
+    out.fromTeam = !!st.fromTeam; out.curEdited = !!st.curEdited;
   }
   if(!out.cur) out.cur = TIC.blankContest('');
   return out;
 }
-var UNSAVED = false;
-function save(){ UNSAVED = !lsSet(KEY, S); if(UNSAVED) say('This browser isn\'t saving (private window?). Print the sheet or copy the team link to keep it.'); }
+var UNSAVED = false, WARNED = false, PERSIST = false;
+function rawNow(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+var RAW = rawNow();
+function save(){
+  UNSAVED = !lsSet(KEY, S); RAW = rawNow();
+  if(UNSAVED && !WARNED){ WARNED = true; say('This browser isn\'t saving (private window?). Print the sheet or copy the team link to keep it.'); }
+  if(!PERSIST){ PERSIST = true; try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){} }
+}
+/* r1 #22: another tab (or this tab resumed from memory) may be older than what is saved: take the saved copy first */
+function adopt(){ var raw = rawNow(); if(UNSAVED || raw === null || raw === RAW) return false; RAW = raw; S = load(); DRAFT = {}; DRAFT_ID = null; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } return true; }
 var C = function(){ return S.cur; };
 
 var PRO = lsGet(PROKEY, null) || {};
@@ -677,7 +728,12 @@ function isPro(){ return !!(PRO.email || PRO.gift); }
 /* ---------- helpers ---------- */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]; }); }
 var toastT = 0;
-function say(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 4200); }
+var UNDO = null;
+function say(t, undo){
+  var el = $('toast'); el.textContent = t; UNDO = undo || null;
+  if(undo){ var b = document.createElement('button'); b.className = 'btn small'; b.id = 'btnUndo'; b.textContent = 'Undo'; b.style.marginLeft = '10px'; el.appendChild(b); }
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); UNDO = null; }, undo ? 7000 : 4200);
+}
 function copyText(t){
   if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); });
   return Promise.resolve(fallback());
@@ -686,13 +742,14 @@ function copyText(t){
 var COLORS = {chicken:['var(--chicken)', 1], ribs:['var(--ribs)', 0], pork:['var(--pork)', 1], brisket:['var(--brisket)', 0]};
 var EXTRA = [['var(--m5)', 0], ['var(--m6)', 0], ['#7a4a9a', 0], ['#a16207', 0]];
 function colorOf(m){
-  if(COLORS[m.key]) return COLORS[m.key];
-  var i = C().meats.filter(function(x){ return !COLORS[x.key]; }).indexOf(m); return EXTRA[(i < 0 ? 0 : i) % EXTRA.length];
+  if(Object.prototype.hasOwnProperty.call(COLORS, m.key)) return COLORS[m.key];
+  var i = C().meats.filter(function(x){ return !Object.prototype.hasOwnProperty.call(COLORS, x.key); }).indexOf(m); return EXTRA[(i < 0 ? 0 : i) % EXTRA.length];
 }
 var LETTER = {chicken:'C', ribs:'R', pork:'P', brisket:'B'};
-function letterOf(m){ return LETTER[m.key] || (m.name || '?').trim().charAt(0).toUpperCase() || '?'; }
+function letterOf(m){ return (Object.prototype.hasOwnProperty.call(LETTER, m.key) && LETTER[m.key]) || (m.name || '?').trim().charAt(0).toUpperCase() || '?'; }
 function tagHtml(m){ var c = colorOf(m); return '<span class="tag' + (c[1] ? ' dark' : '') + '" style="background:' + c[0] + '">' + esc(letterOf(m)) + '</span>'; }
 function meatById(id){ var f = null; C().meats.forEach(function(m){ if(m.id === id) f = m; }); return f; }
+function clockLabel(min){ return ((min % 1440) + 1440) % 1440 === 0 ? 'Midnight' : TIC.clock12(min); }
 function dateText(d){ return TIC.isoValid(d) ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) : ''; }
 
 /* ---------- render: contest ---------- */
@@ -703,41 +760,42 @@ function renderContest(){
   $('cHeads').value = ['0','5','10','15'].indexOf(c.heads) >= 0 ? c.heads : '5';
 }
 /* ---------- render: lanes ---------- */
-function stepClock(m, s){
-  var turn = TIC.parseClock(m.turn), b = TIC.parseHM(s.before);
-  if(turn === null || b === null) return {t:'', day:''};
-  return {t:TIC.clock24(turn - b), day:TIC.dayLabel(C().date, turn - b)};
+function stepClock(m, s){   // from the last computed timeline, so DST weekends show real clock times (r1 #11)
+  var r = ROWS[s.id];
+  if(!r) return {t:'', day:''};
+  return {t:TIC.clock24(r.min), day:TIC.dayLabel(C().date, r.min)};
 }
 function sortSteps(m){
   m.steps.sort(function(a, b){ var x = TIC.parseHM(a.before), y = TIC.parseHM(b.before); if(x === null && y === null) return 0; if(x === null) return 1; if(y === null) return -1; return y - x; });
 }
-function renderLanes(){
-  var html = C().meats.map(function(m){
-    var c = colorOf(m), last = TIC.lastFor(S.log, m, null);
-    var lastHtml = '';
-    if(last){
-      var e = last.entry, s = last.s;
-      lastHtml = '<p class="last"><b>Last time</b> (' + esc(e.contest.name || 'contest') + (e.contest.date ? ', ' + esc(dateText(e.contest.date)) : '') + '): '
-        + [s.score ? esc(s.score) : '', s.place ? 'place ' + esc(s.place) : ''].filter(Boolean).join(', ') + (s.note ? (s.score || s.place ? '. ' : '') + esc(s.note) : '') + '</p>';
-    }
-    return '<article class="lane' + (m.on ? '' : ' off') + '" data-meat="' + m.id + '" style="--c:' + c[0] + '">'
-      + '<header>' + tagHtml(m) + '<input class="mname" data-k="name" value="' + esc(m.name) + '" aria-label="Category name" maxlength="40">'
-      + '<button class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
-      + '<div class="turnrow"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(TIC.parseClock(m.turn) === null ? '' : TIC.clock24(TIC.parseClock(m.turn))) + '">'
-      + '<label class="on"><input type="checkbox" data-k="on"' + (m.on ? ' checked' : '') + '> Cooking this</label></div>'
-      + lastHtml
-      + '<div class="steps"><p class="phint">Left box: hours before turn-in. Right: the clock time it lands on.</p><div class="srow head"><span>Step</span><span>Before turn-in</span><span>On the clock</span><span></span></div>'
-      + m.steps.map(function(s){
-          var ck = stepClock(m, s), bad = TIC.parseHM(s.before) === null;
-          return '<div class="srow' + (bad ? ' bad' : '') + '" data-step="' + s.id + '"><span class="lab"><input data-s="label" value="' + esc(s.label) + '" aria-label="Step" placeholder="What happens" maxlength="80"></span>'
-            + '<span class="bfc"><input class="bf" data-s="before" value="' + esc(s.before) + '" inputmode="decimal" placeholder="h:mm" aria-label="Hours before turn-in" title="Hours:minutes before turn-in"></span>'
-            + '<span class="ckc"><input class="ck" type="time" data-s="clock" value="' + esc(ck.t) + '" aria-label="Clock time"><span class="dl">' + esc(ck.day) + '</span></span>'
-            + '<span class="xc"><button class="x" data-delstep="' + s.id + '" aria-label="Remove step">×</button></span></div>';
-        }).join('')
-      + '</div><button class="btn ghost small addStep" data-addstep="' + m.id + '">+ Step</button></article>';
-  }).join('');
-  $('lanes').innerHTML = html;
+function laneHtml(m){
+  var c = colorOf(m), last = TIC.lastFor(S.log, m, C().id);
+  var lastHtml = '';
+  if(last){
+    var e = last.entry, s = last.s;
+    lastHtml = '<p class="last"><b>Last time</b> (' + esc(e.contest.name || 'contest') + (e.contest.date ? ', ' + esc(dateText(e.contest.date)) : '') + '): '
+      + [s.score ? esc(s.score) : '', s.place ? 'place ' + esc(s.place) : ''].filter(Boolean).join(', ') + (s.note ? (s.score || s.place ? '. ' : '') + esc(s.note) : '') + '</p>';
+  }
+  var tc = TIC.parseClock(m.turn);
+  return '<article class="lane' + (m.on ? '' : ' off') + '" data-meat="' + m.id + '" style="--c:' + c[0] + '">'
+    + '<header>' + tagHtml(m) + '<input class="mname" data-k="name" value="' + esc(m.name) + '" aria-label="Category name" maxlength="40">'
+    + '<button class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
+    + '<div class="turnrow"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(tc === null ? '' : TIC.clock24(tc)) + '">'
+    + '<select data-k="day" aria-label="Which day ' + esc(m.name) + ' turns in"><option value="0"' + (m.day === -1 ? '' : ' selected') + '>turn-in day</option><option value="-1"' + (m.day === -1 ? ' selected' : '') + '>the day before</option></select>'
+    + '<label class="on"><input type="checkbox" data-k="on"' + (m.on ? ' checked' : '') + '> Cooking this</label></div>'
+    + lastHtml
+    + '<div class="steps"><p class="phint">Left box: hours:minutes before turn-in. Right: the clock time it lands on.</p><div class="srow head"><span>Step</span><span>Before turn-in</span><span>On the clock</span><span></span></div>'
+    + m.steps.map(function(s){
+        var ck = stepClock(m, s), bad = TIC.parseHM(s.before) === null;
+        return '<div class="srow' + (bad ? ' bad' : '') + '" data-step="' + s.id + '"><span class="lab"><input data-s="label" value="' + esc(s.label) + '" aria-label="Step" placeholder="What happens" maxlength="80"></span>'
+          + '<span class="bfc"><input class="bf" data-s="before" value="' + esc(s.before) + '" placeholder="h:mm" autocomplete="off" aria-label="Hours and minutes before turn-in" title="Hours:minutes before turn-in, like 3:30"><small>before</small></span>'
+          + '<span class="ckc"><input class="ck" type="time" data-s="clock" value="' + esc(ck.t) + '" aria-label="Clock time"><span class="dl">' + esc(ck.day) + '</span></span>'
+          + '<span class="xc"><button class="x" data-delstep="' + s.id + '" aria-label="Remove step">×</button></span></div>';
+      }).join('')
+    + '</div><button class="btn ghost small addStep" data-addstep="' + m.id + '">+ Step</button></article>';
 }
+function renderLanes(){ compute(); $('lanes').innerHTML = C().meats.map(laneHtml).join(''); }
+function renderLane(m){ compute(); var el = document.querySelector('.lane[data-meat="' + m.id + '"]'); if(el) el.outerHTML = laneHtml(m); }
 function refreshRow(m, s){
   var tr = document.querySelector('.lane[data-meat="' + m.id + '"] .srow[data-step="' + s.id + '"]'); if(!tr) return;
   var ck = stepClock(m, s), inp = tr.querySelector('[data-s=clock]');
@@ -746,16 +804,28 @@ function refreshRow(m, s){
   tr.classList.toggle('bad', TIC.parseHM(s.before) === null);
 }
 function refreshLaneClocks(m){ m.steps.forEach(function(s){ refreshRow(m, s); }); }
+/* steps are re-sorted when focus leaves the lane, never while typing in it (r1 #9) */
+var DIRTY_LANES = {};
+document.addEventListener('focusout', function(e){
+  var lane = e.target.closest && e.target.closest('.lane'); if(!lane) return;
+  var to = e.relatedTarget, id = lane.getAttribute('data-meat');
+  if(to && lane.contains(to)) return;
+  if(!DIRTY_LANES[id]) return; delete DIRTY_LANES[id];
+  var m = meatById(id); if(!m) return;
+  var before = m.steps.map(function(x){ return x.id; }).join(); sortSteps(m);
+  if(m.steps.map(function(x){ return x.id; }).join() !== before){ save(); renderLane(m); }
+});
 
 /* ---------- render: the board ---------- */
-var TL = null;
-function compute(){ TL = TIC.timeline(C()); return TL; }
+var TL = null, ROWS = {};
+function compute(){ TL = TIC.timeline(C()); ROWS = {}; TL.rows.forEach(function(r){ ROWS[r.step] = r; }); return TL; }
 function renderBoard(){
   var c = C(), tl = compute(), cl = TIC.clashes(tl.rows, +c.gap), byStep = {};
   cl.forEach(function(x){ (byStep[x.b.step] = byStep[x.b.step] || []).push(x); (byStep[x.a.step] = byStep[x.a.step] || []); });
   var notes = '';
   var tw = TIC.turnWarnings(c);
   if(tw.length) notes += '<p class="note warn"><b>Check your turn-in times:</b> ' + esc(tw.join('; ')) + '.</p>';
+  if(tl.dst) notes += '<p class="note warn"><b>The clocks change during this cook.</b> Times below are real clock times, so each step still gets its full cook time.</p>';
   if(tl.bad.length) notes += '<p class="note warn">' + tl.bad.length + ' step' + (tl.bad.length === 1 ? ' has a time' : 's have times') + ' this can\'t read (marked in red above). Use hours:minutes, like 3:30.</p>';
   if(+c.gap && tl.rows.length){
     var pairs = cl.filter(function(x){ return !(x.a.isTurn && x.b.isTurn); });
@@ -769,7 +839,7 @@ function renderBoard(){
     var d = TIC.dayLabel(c.date, r.min);
     if(d !== curDay){ if(curDay !== null) out += '</ol>'; out += '<div class="day">' + esc(d) + (TIC.isoValid(c.date) ? ' ' + esc(new Date(Date.UTC(+c.date.slice(0, 4), +c.date.slice(5, 7) - 1, +c.date.slice(8, 10) + TIC.dayOffset(r.min))).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})) : '') + '</div><ol>'; curDay = d; }
     var m = meatById(r.meat), clash = (byStep[r.step] || []).filter(function(x){ return x.b.step === r.step && !(x.a.isTurn && x.b.isTurn); });
-    out += '<li class="' + (r.isTurn ? 'turn' : '') + (clash.length ? ' isclash' : '') + '"><span class="t">' + TIC.clock12(r.min) + '</span>' + (m ? tagHtml(m) : '')
+    out += '<li class="' + (r.isTurn ? 'turn' : '') + (clash.length ? ' isclash' : '') + '"><span class="t">' + clockLabel(r.min) + '</span>' + (m ? tagHtml(m) : '')
       + '<span class="w">' + esc(r.label) + (r.isTurn ? '' : '<small>' + TIC.fmtHM(r.before) + ' before ' + esc(r.meatName) + ' turn-in</small>')
       + clash.map(function(x){ return '<span class="clash">' + x.apart + ' min after ' + esc(x.a.label) + '</span>'; }).join('') + '</span></li>';
   });
@@ -777,9 +847,15 @@ function renderBoard(){
 }
 
 /* ---------- render: scores and logbook ---------- */
-var DRAFT = {};   // unsaved scores for the current contest, by meat id
+var DRAFT = {}, DRAFT_ID = null;   // scores being written for the current contest, by meat id; filled from its saved entry
+function logEntry(cid){ var f = null; S.log.forEach(function(x){ if(x.contest.id === cid) f = x; }); return f; }
 function renderScores(){
   var on = C().meats.filter(function(m){ return m.on; });
+  if(DRAFT_ID !== C().id){
+    DRAFT_ID = C().id; DRAFT = {}; var ex = logEntry(C().id);
+    if(ex) Object.keys(ex.scores).forEach(function(k){ DRAFT[k] = TIC.clone(ex.scores[k]); });
+    $('sNote').value = ex ? ex.note : '';
+  }
   $('scoreGrid').innerHTML = on.map(function(m){
     var d = DRAFT[m.id] || {};
     return '<div class="scoreCard" style="--c:' + colorOf(m)[0] + '" data-sc="' + m.id + '"><div class="row" style="align-items:center;margin-bottom:6px">' + tagHtml(m) + '<h3>' + esc(m.name) + '</h3></div>'
@@ -815,12 +891,13 @@ function renderPro(){
     $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
   } else {
     $('proBuy').hidden = false;
-    $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
+    $('proState').innerHTML = BOUGHT ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
   }
   ['btnIcs', 'btnCsv'].forEach(function(id){ $(id).classList.toggle('pro', !isPro()); });
 }
 function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+var BOUGHT = /[?&]bought=1/.test(location.search);
 var unlocking = false;
 function unlock(){
   var v = $('proKey').value.trim(), msg = $('proMsg');
@@ -882,8 +959,15 @@ function started(){
   }
   if(!S.firstDay){ S.firstDay = isoToday(); }
 }
-function edited(){ started(); S.edits = (S.edits || 0) + 1; if(S.edits >= 3) trackOnce('timeline-made'); }
-function used(what){ track(what); if(S.edits > 0) trackOnce('timeline-used'); if(S.usedDay !== isoToday()){ S.usedDay = isoToday(); save(); } }
+function edited(){ started(); S.edits = (S.edits || 0) + 1; S.curEdited = true; if(S.edits >= 3) trackOnce('timeline-made'); if(S.fromTeam) trackOnce('team-used'); }
+/* timeline-used = printed, sent to the team, ran the clock, exported or logged scores, on a timeline this browser tailored (3+ edits)
+   or got from its team. team-used = a teammate did one of those or edited it (r1 #21: not on opening the link). */
+function used(what){
+  if(ONCE_EVER[what]) trackOnce(what); else track(what);
+  if(S.edits >= 3 || S.fromTeam) trackOnce('timeline-used');
+  if(S.fromTeam) trackOnce('team-used');
+  if(S.usedDay !== isoToday()){ S.usedDay = isoToday(); save(); }
+}
 function afterEdit(){ save(); renderBoard(); }
 
 function printSheet(){
@@ -893,10 +977,10 @@ function printSheet(){
   tl.rows.forEach(function(r){
     var d = TIC.dayLabel(c.date, r.min);
     if(d !== curDay){ body += '<tr class="dayrow"><td colspan="4">' + esc(d) + '</td></tr>'; curDay = d; }
-    body += '<tr class="' + (r.isTurn ? 'turn' : '') + '"><td class="box"><span></span></td><td class="t">' + TIC.clock12(r.min) + '</td><td><span class="ptag">' + esc(r.meatName) + '</span>' + esc(r.label) + '</td><td>' + (r.isTurn ? 'TURN-IN' : TIC.fmtHM(r.before) + ' before') + '</td></tr>';
+    body += '<tr class="' + (r.isTurn ? 'turn' : '') + '"><td class="box"><span></span></td><td class="t">' + clockLabel(r.min) + '</td><td><span class="ptag">' + esc(r.meatName) + '</span>' + esc(r.label) + '</td><td>' + (r.isTurn ? 'TURN-IN' : TIC.fmtHM(r.before) + ' before') + '</td></tr>';
   });
   $('printArea').innerHTML = '<h1>' + esc(c.name || 'Contest timeline') + '</h1><p class="sub">' + esc(dateText(c.date) || 'Turn-in day') + ' · Turn-ins: '
-    + c.meats.filter(function(m){ return m.on && TIC.parseClock(m.turn) !== null; }).map(function(m){ return esc(m.name) + ' ' + TIC.clock12(TIC.parseClock(m.turn)); }).join(', ') + '</p>'
+    + c.meats.filter(function(m){ return m.on && TIC.turnMin(m) !== null; }).map(function(m){ return esc(m.name) + ' ' + (m.day === -1 ? TIC.dayLabel(c.date, -1) + ' ' : '') + TIC.clock12(TIC.parseClock(m.turn)); }).join(', ') + '</p>'
     + '<table><thead><tr><th></th><th>Time</th><th>Step</th><th>Before turn-in</th></tr></thead><tbody>' + body + '</tbody></table><p class="foot">Made with Turn-In Clock · samsbench.com/turn-in-clock</p>';
   used('print');
   setTimeout(function(){ window.print(); }, 50);
@@ -904,6 +988,24 @@ function printSheet(){
 function teamLink(){
   var p = passCode();
   return SITE + (p ? '?via=' + p : '') + '#t=' + TIC.pack(C());
+}
+function newContest(c){ S.cur = c; S.curEdited = false; S.fromTeam = false; DRAFT = {}; DRAFT_ID = null; }
+function unlogged(){ return S.curEdited && !logEntry(C().id); }
+/* free backup (r1 #6): iPhone Safari clears a site's storage after 7 days without a visit */
+function backup(){
+  downloadFile('turn-in-clock-backup-' + isoToday() + '.json', JSON.stringify({app:'turn-in-clock', v:1, saved:new Date(nowMs()).toISOString(), data:S}), 'application/json');
+  track('backup'); say('Backup downloaded. Keep it with your contest notes; "Restore a backup" brings it back.');
+}
+function restore(file){
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var j = JSON.parse(r.result); if(!j || j.app !== 'turn-in-clock' || !j.data) throw new Error('not ours');
+      if(!confirm('Replace what is on this device with the backup from ' + String(j.saved || '').slice(0, 10) + '?')) return;
+      lsSet(KEY, j.data); S = load(); newContest(S.cur); S.curEdited = !!j.data.curEdited; save(); renderAll(); track('restore'); say('Backup restored.');
+    }catch(e){ say('That file isn\'t a Turn-In Clock backup.'); }
+  };
+  r.readAsText(file);
 }
 function downloadFile(name, text, type){
   var blob = new Blob([text], {type:type}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
@@ -917,17 +1019,18 @@ function doIcs(){
   if(!tl.rows.length){ say('Nothing to add yet.'); return; }
   downloadFile(slug(c.name) + '-timeline.ics', TIC.ics(c, tl.rows, +c.heads), 'text/calendar');
   used('ics');
-  say('Calendar file downloaded. Open it on your phone and tap "Add all". Check one alarm in the calendar before the contest.');
+  say('Calendar file downloaded. On iPhone: open it, tap "Add All", then check one step shows an alert. Google Calendar drops the alarms: on Android keep the clock screen open.');
 }
 
 /* ---------- live clock ---------- */
 var LIVE = {on:false, timer:0, last:0, sound:true, wake:null, actx:null};
-function doneMap(){ var id = C().id; return S.done[id] || (S.done[id] = {}); }
+function doneMap(){ var id = C().id + '_' + (C().date || 'x'); return S.done[id] || (S.done[id] = {}); }   // per contest and date (r1 #7)
 function beep(times){
   if(!LIVE.sound) return;
   try{
     var A = window.AudioContext || window.webkitAudioContext; if(!A) return;
-    var ctx = LIVE.actx || (LIVE.actx = new A()); if(ctx.state === 'suspended') ctx.resume();
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iOS 16.4+: play even with the silent switch on
+    var ctx = LIVE.actx || (LIVE.actx = new A()); if(ctx.state !== 'running') ctx.resume();
     for(var i = 0; i < times; i++){
       var o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + i * 0.32;
       o.type = 'square'; o.frequency.value = i % 2 ? 880 : 1175; o.connect(g); g.connect(ctx.destination);
@@ -941,25 +1044,26 @@ function ring(a){
   beep(big ? 9 : 3);
   try{ if(navigator.vibrate) navigator.vibrate(big ? [400, 150, 400, 150, 400] : [200]); }catch(e){}
   var lv = $('liveView'); lv.classList.remove('flash'); void lv.offsetWidth; if(big) lv.classList.add('flash');
-  try{ if(document.hidden && window.Notification && Notification.permission === 'granted') new Notification(big ? a.r.label : 'In ' + C().heads + ' min: ' + a.r.label, {body:a.r.isTurn ? 'Turn-in' : a.r.meatName, tag:a.r.step + a.kind}); }catch(e){}
+  try{ if(document.hidden && window.Notification && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) reg.showNotification(big ? a.r.label : 'In ' + C().heads + ' min: ' + a.r.label, {body:a.r.isTurn ? 'Turn-in' : a.r.meatName, tag:a.r.step + a.kind}); }).catch(function(){}); }catch(e){}
   if(big && !a.r.isTurn) trackOnce('alarm-rang');
 }
 function keepAwake(){
   try{ if(navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function(w){ LIVE.wake = w; renderLiveWarn(); w.addEventListener('release', function(){ LIVE.wake = null; renderLiveWarn(); }); }, function(){ LIVE.wake = null; renderLiveWarn(); }); }catch(e){}
 }
 function renderLiveWarn(){
-  var t = LIVE.wake ? 'Screen will stay on while this is open. ' : 'This phone may turn the screen off: set auto-lock to never while cooking, or use the calendar alarms. ';
-  if(!TIC.isoValid(C().date)) t = 'Set the turn-in day on the main page first. ';
-  $('liveWarn').textContent = t + 'Alarms ring only while this page is open.';
+  var d = C().date, t = LIVE.wake ? 'Screen stays on while this is open. ' : 'This phone may turn the screen off: set auto-lock to never while cooking. ';
+  if(TIC.isoValid(d)){ var today = isoToday(), diff = Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / 864e5);
+    if(diff < 0 || diff > 2) t = 'The turn-in day is set to ' + dateText(d) + ', so nothing rings until then. ' + t; }   // r1 #12
+  $('liveWarn').textContent = t + 'Alarms ring only while this page is open. iPhone: turn the silent switch off. Press "Test the alarm" before you sleep.';
 }
 function startLive(){
   var c = C();
   if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, so the clock knows which day each step is.'); $('cDate').focus(); return; }
   if(!compute().rows.length){ say('Nothing to ring yet: turn on a meat and give it a turn-in time.'); return; }
-  LIVE.on = true; LIVE.last = nowMs(); $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
+  LIVE.on = true; LIVE.last = nowMs(); LIVE.sig = ''; $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
   document.body.style.overflow = 'hidden';
   beep(1);   // unlocks sound on phones: it has to start from a tap
-  try{ if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
+  try{ if(window.Notification && Notification.permission === 'default' && navigator.serviceWorker && navigator.serviceWorker.controller) Notification.requestPermission(); }catch(e){}
   keepAwake(); renderLiveWarn(); tick();
   clearInterval(LIVE.timer); LIVE.timer = setInterval(tick, 1000);
   used('live-start');
@@ -978,14 +1082,22 @@ function tick(){
   $('liveNow').textContent = d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
   var st = TIC.live(c, rows, now, doneMap());
   if(!st.ok) return;
-  $('liveDue').innerHTML = (st.due.length > 1 ? '<div class="row"><button class="btn ghost small" id="btnAllDone">Mark all ' + st.due.length + ' as done</button></div>' : '') + st.due.slice(-6).map(function(x){ var m = meatById(x.r.meat); return '<div class="dueItem">' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '<br><small>due ' + TIC.clock12(x.r.min) + '</small></span><button class="btn small" data-done="' + x.r.step + '">Done</button></div>'; }).join('');
-  var nx = st.next[0];
-  $('liveNext').innerHTML = nx ? '<div class="lbl">Next · ' + TIC.clock12(nx.r.min) + '</div><div class="what">' + esc(nx.r.label) + (nx.r.isTurn ? '' : ' · ' + esc(nx.r.meatName)) + '</div><div class="cd">in ' + cd(nx.at - now) + '</div>'
-    : '<div class="what">' + (st.over ? 'All turned in. Good luck at awards.' : 'Last step is due.') + '</div>';
-  var dm = doneMap();
-  $('liveList').innerHTML = st.next.slice(1, 9).map(function(x){ var m = meatById(x.r.meat); return '<li class="' + (dm[x.r.step] ? 'done' : '') + '"><span class="t">' + TIC.clock12(x.r.min) + '</span>' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '</span></li>'; }).join('');
+  var nx = st.next[0], dm = doneMap();
+  /* lists are rebuilt only when what is due or next changes, so a Done tap is never swallowed by a redraw (r1 #8) */
+  var sig = st.due.map(function(x){ return x.r.step; }).join() + '|' + st.next.slice(0, 9).map(function(x){ return x.r.step + (dm[x.r.step] ? '+' : ''); }).join() + '|' + st.over;
+  if(sig !== LIVE.sig){
+    LIVE.sig = sig;
+    var shown = st.due.slice(0, 3);
+    $('liveDue').innerHTML = shown.map(function(x){ var m = meatById(x.r.meat); return '<div class="dueItem">' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '<br><small>due ' + esc(TIC.dayLabel(c.date, x.r.min)) + ' ' + clockLabel(x.r.min) + '</small></span><button class="btn small" data-done="' + x.r.step + '">Done</button></div>'; }).join('')
+      + (st.due.length > 1 ? '<div class="row">' + (st.due.length > 3 ? '<span>+' + (st.due.length - 3) + ' more due</span>' : '') + '<button class="btn ghost small" id="btnAllDone">Mark all ' + st.due.length + ' done</button></div>' : '');
+    $('liveNext').innerHTML = nx ? '<div class="lbl">Next · ' + esc(TIC.dayLabel(c.date, nx.r.min)) + ' ' + clockLabel(nx.r.min) + '</div><div class="what">' + esc(nx.r.label) + (nx.r.isTurn ? '' : ' · ' + esc(nx.r.meatName)) + '</div><div class="cd" id="liveCd"></div>'
+      : '<div class="what">' + (st.over ? 'All turned in. Good luck at awards.' : 'Last step is due.') + '</div>';
+    $('liveList').innerHTML = st.next.slice(1, 9).map(function(x){ var m = meatById(x.r.meat); return '<li class="' + (dm[x.r.step] ? 'done' : '') + '"><span class="t">' + clockLabel(x.r.min) + '</span>' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '</span></li>'; }).join('');
+  }
+  var cdEl = $('liveCd'); if(cdEl && nx) cdEl.textContent = 'in ' + cd(nx.at - now);
 }
-document.addEventListener('visibilitychange', function(){ if(LIVE.on && document.visibilityState === 'visible'){ keepAwake(); tick(); } });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ adopt(); if(LIVE.on){ keepAwake(); LIVE.sig = ''; tick(); } } });
+window.addEventListener('pageshow', function(e){ if(e.persisted) adopt(); });
 
 /* ---------- events ---------- */
 var SET = {cName:'name', cDate:'date', cGap:'gap', cHeads:'heads'};
@@ -1001,16 +1113,16 @@ document.addEventListener('input', function(e){
     var k = t.getAttribute('data-k'), sk = t.getAttribute('data-s');
     if(k === 'name'){ m.name = t.value.slice(0, 40); edited(); afterEdit(); var tg = lane.querySelector('header .tag'); if(tg) tg.textContent = letterOf(m); return; }
     if(k === 'turn'){ if(!t.value) return; m.turn = t.value; edited(); afterEdit(); refreshLaneClocks(m); return; }
-    if(k === 'on') return;   // change handler
+    if(k === 'on' || k === 'day') return;   // change handler
     var tr = t.closest('.srow'), s = null; if(tr) m.steps.forEach(function(x){ if(x.id === tr.getAttribute('data-step')) s = x; });
     if(!s) return;
     if(sk === 'label'){ s.label = t.value.slice(0, 80); edited(); afterEdit(); return; }
-    if(sk === 'before'){ s.before = t.value.slice(0, 10); edited(); afterEdit(); refreshRow(m, s); return; }
+    if(sk === 'before'){ s.before = t.value.slice(0, 10); edited(); afterEdit(); refreshRow(m, s); DIRTY_LANES[m.id] = 1; return; }
     if(sk === 'clock'){
       var turn = TIC.parseClock(m.turn), want = TIC.parseClock(t.value); if(turn === null || want === null) return;
       var old = TIC.parseHM(s.before), base = ((turn - want) % 1440 + 1440) % 1440, best = base, k2;
       if(old !== null) for(k2 = 0; k2 < 3; k2++){ var cand = base + k2 * 1440; if(Math.abs(cand - old) < Math.abs(best - old)) best = cand; }
-      s.before = TIC.fmtHM(best); edited(); afterEdit();
+      s.before = TIC.fmtHM(best); edited(); afterEdit(); DIRTY_LANES[m.id] = 1;
       var bf = tr.querySelector('[data-s=before]'); if(bf) bf.value = s.before; refreshRow(m, s); return;
     }
   }
@@ -1019,8 +1131,11 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t = e.target, lane = t.closest && t.closest('.lane');
   if(lane && t.getAttribute('data-k') === 'on'){ var m = meatById(lane.getAttribute('data-meat')); if(m){ m.on = t.checked; edited(); afterEdit(); renderLanes(); renderScores(); } return; }
-  if(lane && t.getAttribute('data-s') === 'before'){ var m2 = meatById(lane.getAttribute('data-meat')); if(m2){ var before = m2.steps.map(function(s){ return s.id; }).join(); sortSteps(m2); if(m2.steps.map(function(s){ return s.id; }).join() !== before){ save(); renderLanes(); var f = document.querySelector('.srow[data-step="' + t.closest('.srow').getAttribute('data-step') + '"] [data-s=before]'); if(f) f.focus(); } } }
-  if(lane && t.getAttribute('data-s') === 'clock'){ var m3 = meatById(lane.getAttribute('data-meat')); if(m3){ sortSteps(m3); save(); renderLanes(); } }
+  if(lane && t.getAttribute('data-k') === 'day'){ var md = meatById(lane.getAttribute('data-meat')); if(md){ md.day = t.value === '-1' ? -1 : 0; edited(); afterEdit(); refreshLaneClocks(md); } return; }
+  if(lane && t.getAttribute('data-s') === 'before'){   // show what was understood: "3.30" becomes "3:30" (r1 #1)
+    var m2 = meatById(lane.getAttribute('data-meat')), row = t.closest('.srow'), st2 = null; if(m2 && row) m2.steps.forEach(function(x){ if(x.id === row.getAttribute('data-step')) st2 = x; });
+    if(st2){ var v = TIC.parseHM(st2.before); if(v !== null && TIC.fmtHM(v) !== st2.before){ st2.before = TIC.fmtHM(v); t.value = st2.before; save(); } }
+  }
 });
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('button,a') : null; if(!t) return;
@@ -1028,27 +1143,30 @@ document.addEventListener('click', function(e){
   if(t.id === 'buyLink'){ buyClick(e, t, 'once'); return; }
   if(t.id === 'buyYear'){ buyClick(e, t, 'year'); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
-  if(t.id === 'btnLive'){ startLive(); return; }
+  if(t.id === 'btnLive' || t.id === 'btnLive2'){ startLive(); return; }
+  if(t.id === 'btnUndo'){ var u = UNDO; UNDO = null; $('toast').classList.remove('on'); if(u) u(); return; }
+  if(t.id === 'btnBackup'){ backup(); return; }
+  if(t.id === 'btnRestore'){ $('restoreFile').click(); return; }
   if(t.id === 'btnLiveClose'){ stopLive(); $('btnLive').focus(); return; }
   if(t.id === 'btnSound'){ LIVE.sound = !LIVE.sound; t.textContent = LIVE.sound ? 'Sound on' : 'Sound off'; t.setAttribute('aria-pressed', String(LIVE.sound)); return; }
   if(t.id === 'btnTest'){ var keep = LIVE.sound; LIVE.sound = true; ring({kind:'now', r:{label:'Test alarm', meatName:'', step:'test', isTurn:true}}); LIVE.sound = keep; track('sound-test'); return; }
-  if(t.id === 'btnPrint'){ printSheet(); return; }
+  if(t.id === 'btnPrint' || t.id === 'btnPrint2'){ printSheet(); return; }
   if(t.id === 'btnIcs'){ doIcs(); return; }
-  if(t.id === 'btnTeam'){ var L = teamLink(); copyText(L).then(function(ok){ say(ok ? 'Team link copied. Send it to your team: it opens this timeline on their phone.' : 'Couldn\'t copy. Long-press to copy: ' + L.slice(0, 60) + '…'); }); used('team-link'); return; }
+  if(t.id === 'btnTeam'){ var L = teamLink(); copyText(L).then(function(ok){ say(!ok ? 'Couldn\'t copy. Long-press to copy: ' + L.slice(0, 60) + '…' : L.length > 8000 ? 'Copied, but this link is very long (' + L.length + ' characters): some text apps cut it. Email it, or shorten long step names.' : 'Team link copied. Send it to your team: it opens this timeline on their phone.'); }); used('team-link'); return; }
   if(t.id === 'btnShare'){ var L2 = shareLink(); copyText(L2).then(function(ok){ say(ok ? 'Link copied. Paste it into a text, email or group post.' : 'Couldn\'t copy. The link is ' + L2); }); trackOnce('share-copy'); return; }
   if(t.id === 'btnAddMeat'){
-    c.meats.push({id:TIC.id('m'), key:'', name:'Ancillary', turn:'', on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'2:00'}, {id:TIC.id('s'), label:'Box it', before:'0:15'}]});
+    c.meats.push({id:TIC.id('m'), key:'', name:'Ancillary', turn:'', day:0, on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'2:00'}, {id:TIC.id('s'), label:'Box it', before:'0:15'}]});
     edited(); afterEdit(); renderLanes(); renderScores(); track('meat-added');
     var ins = document.querySelectorAll('.lane input.mname'); if(ins.length){ ins[ins.length - 1].focus(); ins[ins.length - 1].select(); }
     return;
   }
   if(t.id === 'btnNewContest'){
     if(!confirm('Start a new contest? This clears the current timeline (your logbook stays). To reuse this timeline, save it to the logbook first and press "Use for my next contest".')) return;
-    var fresh = TIC.blankContest(''); S.cur = fresh; DRAFT = {}; save(); renderAll(); track('new-contest'); return;
+    newContest(TIC.blankContest('')); save(); renderAll(); track('new-contest'); return;
   }
   if(t.id === 'btnSaveLog'){ saveLog(); return; }
   if(t.id === 'btnCsv'){ if(!isPro()){ proGate('The season spreadsheet'); return; } if(!S.log.length){ say('Save a contest to the logbook first.'); return; } downloadFile('bbq-season-' + isoToday() + '.csv', TIC.logCsv(S.log), 'text/csv'); track('csv'); return; }
-  if(t.id === 'btnTeamUse'){ if(TEAM){ S.cur = TEAM; TEAM = null; DRAFT = {}; save(); renderAll(); $('teamBar').hidden = true; trackOnce('team-used'); started(); say('This timeline is now yours on this phone.'); } return; }
+  if(t.id === 'btnTeamUse'){ if(TEAM){ var prev = S.cur; newContest(TEAM); S.fromTeam = true; TEAM = null; save(); renderAll(); $('teamBar').hidden = true; clearHash(); say('This timeline is now yours on this phone.', function(){ newContest(prev); save(); renderAll(); }); } return; }
   if(t.id === 'btnTeamKeep'){ TEAM = null; $('teamBar').hidden = true; clearHash(); return; }
   if(t.hasAttribute('data-addstep')){
     var m = meatById(t.getAttribute('data-addstep')); if(!m) return;
@@ -1056,8 +1174,11 @@ document.addEventListener('click', function(e){
     var f = document.querySelector('.srow[data-step="' + s.id + '"] [data-s=label]'); if(f) f.focus(); return;
   }
   if(t.hasAttribute('data-delstep')){
-    var sid = t.getAttribute('data-delstep'); c.meats.forEach(function(mm){ mm.steps = mm.steps.filter(function(x){ return x.id !== sid; }); });
-    edited(); afterEdit(); renderLanes(); return;
+    var sid = t.getAttribute('data-delstep'), gone = null;
+    c.meats.forEach(function(mm){ mm.steps.forEach(function(x, i){ if(x.id === sid) gone = {m:mm, s:x, i:i}; }); mm.steps = mm.steps.filter(function(x){ return x.id !== sid; }); });
+    edited(); afterEdit(); renderLanes();
+    if(gone) say('Removed "' + (gone.s.label || 'step') + '".', function(){ gone.m.steps.splice(gone.i, 0, gone.s); save(); renderLanes(); renderBoard(); });   // r1 #19
+    return;
   }
   if(t.hasAttribute('data-delmeat')){
     var mid = t.getAttribute('data-delmeat'), mm = meatById(mid);
@@ -1069,7 +1190,8 @@ document.addEventListener('click', function(e){
   if(t.hasAttribute('data-next')){
     var e2 = null, nid = t.getAttribute('data-next'); S.log.forEach(function(x){ if(x.id === nid) e2 = x; });
     if(!e2) return;
-    S.cur = TIC.nextFrom(e2.contest, '', ''); DRAFT = {}; save(); renderAll(); track('next-contest'); started();
+    if(unlogged() && !confirm('Replace the timeline you are working on? It is not in your logbook yet.')) return;   // r1 #14
+    newContest(TIC.nextFrom(e2.contest, '', '')); save(); renderAll(); used('next-contest'); started();
     say('Copied. Name the new contest, set its turn-in day, and move the times. Last time\'s notes are next to each meat.');
     $('cName').focus(); window.scrollTo({top:0, behavior:'smooth'}); return;
   }
@@ -1085,11 +1207,11 @@ function saveLog(){
   var bad = c.meats.filter(function(m){ var d = DRAFT[m.id]; return m.on && d && ((d.score && !TIC.cleanScore({score:d.score}) ) || (d.place && !TIC.cleanScore({place:d.place}))); });
   if(bad.length){ $('logMsg').innerHTML = '<span class="err">Check ' + esc(bad.map(function(m){ return m.name; }).join(', ')) + ': score is a number like 172.5714, place a whole number.</span>'; return; }
   if(!any && !note){ $('logMsg').innerHTML = '<span class="err">Write at least one score, place or note first.</span>'; return; }
-  var existing = null; S.log.forEach(function(x){ if(x.contest.id === c.id) existing = x; });
+  var existing = logEntry(c.id);
   if(!existing && !isPro() && S.log.length >= FREE_LOG){ $('logMsg').innerHTML = '<span class="err">Free keeps ' + FREE_LOG + ' contest in the logbook. Delete the old one, or get Pro to keep the season.</span>'; proGate('Keeping more than ' + FREE_LOG + ' contest'); return; }
   var entry = {id:existing ? existing.id : TIC.id('l'), saved:Date.now(), contest:TIC.clone(c), scores:scores, note:note};
   if(existing) S.log = S.log.map(function(x){ return x === existing ? entry : x; }); else S.log.push(entry);
-  save(); renderLog(); renderLanes();
+  S.curEdited = false; save(); renderLog(); renderLanes();
   $('logMsg').innerHTML = '<span style="color:var(--ok);font-weight:700">Saved' + (existing ? ' (updated this contest)' : '') + '. When you plan the next one, press "Use for my next contest" below.</span>';
   used('log-saved');
 }
@@ -1097,40 +1219,50 @@ function saveLog(){
 /* ---------- team link on arrival ---------- */
 var TEAM = null;
 function clearHash(){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
-(function(){
-  var m = /^#t=([A-Za-z0-9_-]+)$/.exec(location.hash || ''); if(!m) return;
-  var c = TIC.unpack(m[1]); if(!c){ say('That team link is damaged. Ask for it again.'); return; }
-  TEAM = c; track('open-team');
+function openTeamLink(){
+  var m = /^#t=([A-Za-z0-9_-]+)/.exec(location.hash || ''); if(!m) return;   // r1 #16: a ")" or "." pasted after the link is ignored
+  var c = TIC.unpack(m[1]); if(!c){ say('That team link is damaged or cut short. Ask for it again (email works better than text for long ones).'); return; }
+  track('open-team');
+  if(S.cur && S.cur.id === c.id && !S.curEdited){ newContest(c); S.fromTeam = true; save(); renderAll(); clearHash(); say('Updated to your team\'s latest timeline.'); return; }
+  if(S.edits === 0 && !S.log.length){ newContest(c); S.fromTeam = true; save(); renderAll(); clearHash(); say('Your team\'s timeline is open and saved on this phone.'); return; }   // r1 #2: saved
+  TEAM = c;
   var n = c.meats.filter(function(x){ return x.on; }).length;
-  $('teamMsg').innerHTML = '<b>Your team sent a timeline</b>' + (c.name ? ': ' + esc(c.name) : '') + (c.date ? ', ' + esc(dateText(c.date)) : '') + ' (' + n + ' meat' + (n === 1 ? '' : 's') + '). Use it on this phone? It replaces the timeline open here; your logbook stays.';
+  $('teamMsg').innerHTML = '<b>Your team sent a timeline</b>' + (c.name ? ': ' + esc(c.name) : '') + (c.date ? ', ' + esc(dateText(c.date)) : '') + ' (' + n + ' meat' + (n === 1 ? '' : 's') + '). Use it on this phone? It replaces the timeline open here (you can undo); your logbook stays.';
   $('teamBar').hidden = false;
-  if(S.edits === 0 && !S.log.length){ S.cur = c; TEAM = null; $('teamBar').hidden = true; trackOnce('team-used'); say('Your team\'s timeline is open.'); }
-  clearHash();
-})();
+}
+window.addEventListener('hashchange', openTeamLink);
 
 /* another tab saved: take it before anything here is handled */
 window.addEventListener('storage', function(e){
-  if(e.key === KEY){ var keep = S; S = load(); if(!S.cur) S = keep; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }
+  if(e.key === KEY) adopt();
   if(e.key === PROKEY || e.key === null){ PRO = lsGet(PROKEY, null) || {}; renderPro(); }
 });
 
 function renderAll(){ renderContest(); renderLanes(); renderBoard(); renderScores(); renderLog(); renderPro(); }
 renderAll();
+openTeamLink();
 if(S.firstDay && S.firstDay !== isoToday() && S.edits > 0) trackOnce('return-visit');
+$('restoreFile').addEventListener('change', function(){ if(this.files && this.files[0]) restore(this.files[0]); this.value = ''; });
+/* in-app browsers (Facebook, Instagram, Messenger) keep their own storage and often clear it (r1 #18) */
+if(/FBAN|FBAV|Instagram|FB_IAB|Messenger/i.test(navigator.userAgent || '')) $('inApp').hidden = false;
+try{ if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
 recheck();
 var scrolled = false; window.addEventListener('scroll', function(){ if(window.scrollY > 200) scrolled = true; }, {passive:true});
 try{ var seenPro = false, proT = 0; new IntersectionObserver(function(es){ es.forEach(function(x){
   clearTimeout(proT);
   if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; track('pro-view'); }, 2000);
 }); }, {threshold:0.4}).observe($('proSec')); }catch(e){}
-if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload":true}'); document.head.appendChild(gs); }
+if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload":true}'); gs.onload = function(){ GC_WAIT = 0; drain(); }; document.head.appendChild(gs); }
 (function(){
   var q = new URLSearchParams(location.search);
   var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(VIA_EV) track('via-' + VIA_EV);
   if(UNSHARE) track('unshare-' + UNSHARE);
   if(af) track('aff-' + af);
-  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
+  if(q.get('bought') === '1'){
+    track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400);
+    try{ q.delete('bought'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){}   // a reload doesn't count again (r1 #21)
+  }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only: every event once, as <event>.<selftest code>
     ALL_EVENTS.forEach(function(n){ track(n); });
   }
