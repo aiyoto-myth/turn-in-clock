@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn-In Clock: your BBQ contest timeline, counted back from turn-in</title>
+<meta name="description" content="Free tool for competition BBQ teams. Set each meat's turn-in time and how long before it each step happens. Get one timeline on the clock, see where two jobs land at once, print it for the trailer, let it ring during the cook, and log your scores to fix it for the next contest.">
+<link rel="canonical" href="https://samsbench.com/turn-in-clock/">
+<meta property="og:title" content="Turn-In Clock: your contest timeline, counted back from turn-in">
+<meta property="og:description" content="Chicken, ribs, pork and brisket on one clock. Print it for the trailer, let it ring during the cook, fix it after the scores. Free, no sign-up.">
+<meta property="og:url" content="https://samsbench.com/turn-in-clock/">
+<meta property="og:image" content="https://samsbench.com/turn-in-clock/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#211a16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe4d0; --card:#fbf6ec; --ink:#1c1714; --ink2:#3d332c; --line:#d2c1a3; --line2:#b9a582;
+  --ember:#c2410c; --ember2:#9a3412; --char:#211a16; --char2:#2f2620; --coal:#463a31;
+  --warn:#9f1d0b; --warnBg:#fde0d2; --ok:#2f6b3a; --okBg:#e1efdf; --focus:#1d4ed8;
+  --chicken:#d9a21b; --ribs:#b3261e; --pork:#e27d8e; --brisket:#3b2a20; --m5:#2f5d8a; --m6:#4d7c3a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;letter-spacing:.01em;line-height:1.02;margin:0}
+h2{font-size:34px;margin:0 0 6px}
+h3{font-size:24px}
+p{margin:0 0 10px}
+a{color:var(--ember2)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{background:var(--char);color:#fbf2e4;border-bottom:6px solid var(--ember)}
+.top .in{max-width:1060px;margin:0 auto;padding:26px 16px 22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+.top h1{font-size:64px;color:#fff}
+.top h1 b{color:#ff8a3d;font-weight:900}
+.top p{max-width:640px;font-size:18px;color:#fbf2e4;margin:10px 0 0}
+.stub{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;background:#fbf2e4;color:var(--char);border-radius:6px;padding:8px 12px;font-size:20px;line-height:1.1;text-align:center;transform:rotate(2deg);box-shadow:3px 3px 0 var(--ember)}
+.stub span{display:block;font-size:44px}
+section{margin-top:30px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-weight:700;font-size:15px;display:block}
+input[type=text],input[type=date],input[type=time],input[type=email],input:not([type]),select,textarea{border:1.5px solid var(--line2);background:#fff;border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.f{flex:1 1 160px}
+.f.sm{flex:0 1 150px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;background:var(--ember);color:#fff;font-weight:700;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--ember2)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink2)}
+.btn.ghost:hover{background:#f6ead6}
+.btn.small{min-height:36px;padding:6px 12px;font-size:15px}
+.btn.pro::after{content:"PRO";font-size:11px;font-weight:700;background:#fbf2e4;color:var(--ember2);border-radius:4px;padding:1px 5px;margin-left:4px}
+.btn.ghost.pro::after{background:var(--ember);color:#fff}
+.x{border:0;background:none;color:var(--ink2);font-size:22px;line-height:1;width:36px;height:36px;border-radius:6px;cursor:pointer}
+.x:hover{background:var(--warnBg);color:var(--warn)}
+.tag{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:6px;font-weight:700;font-size:15px;color:#fff;padding:0 6px;flex:none}
+.tag.dark{color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:14px;margin-top:12px}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lane.off{opacity:1;background:#f3ead9}
+.lane.off .steps,.lane.off .addStep{display:none}
+.lane > header{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:12px 12px 10px;border-bottom:4px solid var(--c,var(--ember))}
+.lane > header input.mname{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:26px;border:0;background:transparent;padding:2px 4px;min-height:38px}
+.lane .turnrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#f6ecdb}
+.lane .turnrow label{display:inline;margin-right:4px}
+.lane .turnrow input[type=time]{width:auto;font-weight:700;font-size:18px}
+.lane .on{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:15px;cursor:pointer}
+.lane .on input{width:20px;height:20px}
+.last{margin:0;padding:8px 12px;background:#fff3c4;border-bottom:1px solid var(--line);font-size:15px}
+.steps{padding:0 8px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 78px 124px 36px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid #eadfca}
+.srow.head{border-top:0;font-size:13px;font-weight:700;color:var(--ink2);padding:6px 0 0}
+.phint{display:none;font-size:14px;margin:8px 0 2px}
+.srow input{min-height:38px;padding:6px 8px}
+.srow .bf{font-variant-numeric:tabular-nums}
+.srow .ckc{display:flex;flex-direction:column}
+.srow .dl{font-size:13px;font-weight:700;color:var(--ink2);margin-top:1px}
+.srow.bad input.bf{border-color:var(--warn);background:var(--warnBg)}
+.addStep{margin:8px 10px 12px}
+.sheetWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:12px}
+.actions{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+.actions .btn{width:100%}
+.actions p{font-size:15px}
+.board{background:var(--char);color:#fbf2e4;border-radius:12px;padding:6px 0 10px;overflow:hidden}
+.board .tag,#liveView .tag{box-shadow:0 0 0 1.5px #fbf2e4}
+.board .day{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:22px;color:#ff8a3d;padding:12px 16px 4px;border-top:1px solid var(--coal)}
+.board .day:first-child{border-top:0}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:112px auto 1fr;gap:12px;align-items:center;padding:7px 16px}
+.board li .t{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:26px;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.board li .w{font-size:17px}
+.board li .w small{display:block;font-size:14px;color:#e9dccb}
+.board li.turn{background:var(--ember);margin:4px 0}
+.board li.turn .t,.board li.turn .w{font-weight:700;color:#fff}
+.board li .clash{display:block;font-size:14px;font-weight:700;color:#ffd0b5}
+.board li.isclash{box-shadow:inset 5px 0 0 #ffb27a}
+.board .empty{padding:18px 16px}
+.note{border-radius:10px;padding:10px 12px;font-size:16px;margin:0 0 12px}
+.note.warn{background:var(--warnBg);color:var(--warn);border:1px solid #f2b8a2}
+.note.ok{background:var(--okBg);color:var(--ok);border:1px solid #b7d6b1}
+.scoreGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.scoreCard{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c,var(--ember));border-radius:10px;padding:10px 12px}
+.scoreCard .row > div{flex:1 1 90px}
+.log{margin-top:16px;display:grid;gap:12px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.entry h3{font-size:24px}
+.entry table{border-collapse:collapse;width:100%;margin:8px 0;font-size:16px}
+.entry td,.entry th{text-align:left;padding:5px 6px;border-top:1px solid #eadfca;vertical-align:top}
+.entry th{font-size:13px}
+#proSec{margin-top:40px;background:var(--char);color:#fbf2e4;border-radius:16px;padding:24px;border-top:8px solid var(--ember)}
+#proSec h2{color:#fff}
+#proSec a{color:#ffb27a}
+#proSec .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+#proSec ul{padding-left:20px;margin:8px 0 12px}
+#proSec li{margin:4px 0}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.plan{background:var(--char2);border:1.5px solid var(--coal);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.plan .price{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:46px;font-weight:900;color:#ff8a3d;line-height:1}
+.plan .btn{width:100%}
+#proSec input{color:var(--ink)}
+#proSec .ok{color:#b9e6b0;font-weight:700}
+.err{color:var(--warn);font-weight:700}
+#proSec .err{color:#ffb4a0}
+footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);padding-top:14px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);font-size:16px;z-index:60;display:none}
+#toast.on{display:block}
+#teamBar{background:#fff3c4;border-bottom:2px solid #e2c95a}
+#teamBar .in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#teamBar p{margin:0;flex:1 1 320px}
+/* live screen */
+#liveView{position:fixed;inset:0;z-index:50;background:var(--char);color:#fbf2e4;overflow:auto}
+#liveView .in{max-width:900px;margin:0 auto;padding:16px}
+#liveView .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#liveView .now{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(64px,18vw,150px);line-height:.95;color:#fff;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+#liveView .nextBox{background:var(--char2);border:2px solid var(--coal);border-radius:14px;padding:14px 16px;margin:10px 0}
+#liveView .nextBox .lbl{font-size:15px;font-weight:700;color:#ffb27a}
+#liveView .nextBox .what{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(32px,7vw,54px);line-height:1.02;color:#fff}
+#liveView .nextBox .cd{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:34px;color:#ff8a3d;font-variant-numeric:tabular-nums}
+#liveView .due{display:grid;gap:8px;margin:10px 0}
+#liveView .dueItem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--ember);color:#fff;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:700}
+#liveView .dueItem .btn{background:#fff;color:var(--ember2)}
+#liveView ol{list-style:none;margin:0;padding:0}
+#liveView ol li{display:grid;grid-template-columns:112px auto 1fr;gap:12px;align-items:center;padding:7px 4px;border-top:1px solid var(--coal);font-size:18px}
+#liveView ol li .t{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
+#liveView ol li.done{text-decoration:line-through;color:#bfb2a2}
+#liveView .btn.ghost{background:transparent;color:#fbf2e4;border-color:#bfb2a2}
+#liveView .btn.ghost:hover{background:var(--char2)}
+#liveView .warnline{font-size:15px;color:#ffd0b5;margin:8px 0 0}
+#liveView.flash{animation:flash 1s steps(2,start) 6}
+@keyframes flash{50%{background:#7c2d12}}
+@media (prefers-reduced-motion:reduce){#liveView.flash{animation:none;background:#5a2410}}
+@media (max-width:760px){
+  .top .in{grid-template-columns:1fr}
+  .stub{display:none}
+  .top h1{font-size:50px}
+  .sheetWrap{grid-template-columns:1fr}
+  .actions{position:static}
+  #proSec .cols,.plans{grid-template-columns:1fr}
+  .board li,#liveView ol li{grid-template-columns:86px auto 1fr;gap:8px;padding-left:10px;padding-right:10px}
+  .board li .t,#liveView ol li .t{font-size:21px}
+  .srow{grid-template-columns:76px minmax(0,1fr) 36px;grid-template-areas:"lab lab x" "bf ck ck"}
+  .srow .lab{grid-area:lab} .srow .bfc{grid-area:bf} .srow .ckc{grid-area:ck;flex-direction:row;align-items:center;gap:8px} .srow .xc{grid-area:x}
+  .srow.head{display:none}
+  .phint{display:block}
+  .srow .ck{max-width:150px}
+}
+#printArea{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;font:13pt/1.3 "Atkinson Hyperlegible",Arial,sans-serif}
+  #printArea h1{font-size:28pt;margin:0 0 2pt}
+  #printArea .sub{margin:0 0 8pt;font-size:12pt}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea th{text-align:left;font-size:10pt;border-bottom:2pt solid #000;padding:2pt 4pt}
+  #printArea td{border-bottom:.6pt solid #777;padding:4pt 4pt;vertical-align:middle}
+  #printArea td.t{font-weight:700;font-size:15pt;white-space:nowrap;width:1%}
+  #printArea td.box{width:22pt}
+  #printArea td.box span{display:inline-block;width:14pt;height:14pt;border:1.5pt solid #000}
+  #printArea tr.turn td{font-weight:700;border-top:2pt solid #000;border-bottom:2pt solid #000;background:#eee}
+  #printArea tr.dayrow td{font-weight:700;font-size:14pt;padding-top:10pt;border-bottom:1.5pt solid #000}
+  #printArea .ptag{display:inline-block;border:1.2pt solid #000;border-radius:3pt;padding:0 4pt;font-weight:700;font-size:10pt;margin-right:4pt}
+  #printArea .foot{font-size:9pt;margin-top:8pt}
+}
+</style>
+</head>
+<body>
+<div id="teamBar" hidden><div class="in"><p id="teamMsg"></p><button class="btn small" id="btnTeamUse">Use this timeline</button><button class="btn ghost small" id="btnTeamKeep">Keep mine</button></div></div>
+<header class="top"><div class="in">
+  <div>
+    <h1>Turn-In <b>Clock</b></h1>
+    <p>Your BBQ contest timeline, counted back from turn-in. Put every meat on one clock, see where two jobs land at once, print it for the trailer, let it ring during the cook, and fix it when the scores come back.</p>
+  </div>
+  <div class="stub" aria-hidden="true">KCBS<span>12:00</span>12:30 · 1:00 · 1:30</div>
+</div></header>
+<main>
+  <section aria-labelledby="hContest">
+    <h2 id="hContest">The contest</h2>
+    <div class="panel">
+      <div class="row">
+        <div class="f"><label for="cName">Contest name</label><input id="cName" type="text" maxlength="80" placeholder="e.g. Smoke on the Lake 2027"></div>
+        <div class="f sm"><label for="cDate">Turn-in day</label><input id="cDate" type="date"></div>
+        <div class="f sm"><label for="cGap">Warn me when two jobs are closer than</label><select id="cGap"><option value="0">Don't warn</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
+        <div class="f sm"><label for="cHeads">Heads-up alarm</label><select id="cHeads"><option value="0">Only at the time</option><option value="5">5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select></div>
+      </div>
+      <p style="margin:10px 0 0">Starts from a KCBS-style day (chicken 12:00, ribs 12:30, pork 1:00, brisket 1:30) and a sample set of steps. Change every time and step to your own; your organizer's turn-in times come first.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnNewContest">Start a new contest…</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hLanes">
+    <h2 id="hLanes">Each meat, counted back from its turn-in</h2>
+    <p>Type how long before turn-in each step happens (<b>3:30</b> = three and a half hours before), or set the clock time and the tool works out the rest.</p>
+    <div class="lanes" id="lanes"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnAddMeat">+ Add a category (ancillary, dessert…)</button></div>
+  </section>
+
+  <section aria-labelledby="hSheet">
+    <h2 id="hSheet">Every step on one clock</h2>
+    <div class="sheetWrap">
+      <div>
+        <div id="sheetNotes"></div>
+        <div class="board" id="board"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnLive">Start the clock</button>
+        <p>Rings at every step while this screen is open. Keep the phone on the charger with the screen on.</p>
+        <button class="btn ghost" id="btnPrint">Print the trailer sheet</button>
+        <button class="btn ghost" id="btnTeam">Copy a link for the team</button>
+        <button class="btn ghost pro" id="btnIcs">Add to phone calendar</button>
+        <p>Every step as a calendar alarm, so it rings overnight with the phone locked.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hLog">
+    <h2 id="hLog">After the contest: what the judges said</h2>
+    <p>Write each meat's score or place and what you'd change. Next contest, it shows up next to that meat, and "Use for my next contest" copies this timeline so you can move the times.</p>
+    <div class="panel">
+      <div class="scoreGrid" id="scoreGrid"></div>
+      <div class="row"><div class="f"><label for="sNote">The whole day (weather, cooker, what went wrong)</label><textarea id="sNote" maxlength="600"></textarea></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btnSaveLog">Save to my logbook</button><button class="btn ghost pro" id="btnCsv">Download the season (CSV)</button></div>
+      <p id="logMsg" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+    <div class="log" id="logList"></div>
+  </section>
+
+  <section id="proSec" aria-labelledby="hPro">
+    <div class="cols">
+      <div>
+        <h2 id="hPro">Pro: alarms all night, and every contest kept</h2>
+        <ul>
+          <li><b>Phone calendar alarms.</b> Every step goes into your phone's calendar with its own alarm, so the 2 AM "pork on" rings with the phone locked and the screen off.</li>
+          <li><b>The whole season in the logbook.</b> Free keeps <span id="freeN">1</span> contest; Pro keeps every one, with each meat's last score and note next to it when you plan the next.</li>
+          <li><b>Your season as a spreadsheet</b> (CSV): every contest, meat, score, place and note.</li>
+        </ul>
+        <p>Everything else stays free: the timeline, the clash check, the printed sheet, the team link and the alarms on the open screen.</p>
+        <div id="proState"></div>
+      </div>
+      <div id="proBuy">
+        <div class="plans">
+          <div class="plan"><span class="price" id="priceOnce">$19</span><span>once, yours for good</span><a class="btn" id="buyLink" href="#" target="_top">Get Pro for $19</a></div>
+          <div class="plan"><span class="price" id="priceYear">$9</span><span>a year, cancel any time</span><a class="btn ghost" id="buyYear" href="#" target="_top" style="background:#fbf2e4">Get Pro for $9/yr</a></div>
+        </div>
+        <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt.</p>
+        <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
+        <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="background:#fbf2e4">Unlock Pro</button></div>
+        <p id="proMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hShare" style="margin-top:28px">
+    <h2 id="hShare" style="font-size:26px">Know a team that still does this on paper?</h2>
+    <div class="row"><button class="btn ghost" id="btnShare">Copy a link to send them</button></div>
+  </section>
+
+  <footer class="site">
+    <p><b>Your timelines stay in this browser.</b> Nothing you type is uploaded; it's saved on this device so it's here next time. The team link carries the timeline inside the link itself.</p>
+    <p>Turn-In Clock is made by Sam's Bench · <a href="https://samsbench.com/">samsbench.com</a>. Not affiliated with KCBS or any sanctioning body.</p>
+    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+  </footer>
+</main>
+
+<div id="liveView" hidden role="dialog" aria-modal="true" aria-labelledby="liveTitle"><div class="in">
+  <div class="bar"><h2 id="liveTitle" style="font-size:24px;color:#ffb27a"></h2>
+    <div class="row"><button class="btn ghost small" id="btnSound" aria-pressed="true">Sound on</button><button class="btn ghost small" id="btnTest">Test the alarm</button><button class="btn ghost small" id="btnLiveClose">Close</button></div></div>
+  <div class="now" id="liveNow">--:--</div>
+  <p class="warnline" id="liveWarn"></p>
+  <div class="due" id="liveDue"></div>
+  <div class="nextBox" id="liveNext"></div>
+  <ol id="liveList"></ol>
+</div></div>
+<div id="printArea"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*CORE-START*/
+var TIC = (function(){
+  'use strict';
+  var DAY = 1440;
+
+  /* "5:30", "5h30", "5h", "5", "90m", "0:15", "1:5" -> minutes. Hours may be fractional ("1.5"). null when unreadable or > 72 h. */
+  function parseHM(s){
+    s = String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '');
+    if(!s) return null;
+    var m, v = null;
+    if((m = /^(\d{1,2}):(\d{1,2})$/.exec(s))) v = +m[1] * 60 + +m[2];
+    else if((m = /^(\d{1,2})h(?:(\d{1,2})m?)?$/.exec(s))) v = +m[1] * 60 + (m[2] ? +m[2] : 0);
+    else if((m = /^(\d{1,4})m(?:in)?$/.exec(s))) v = +m[1];
+    else if((m = /^(\d{1,2}(?:\.\d{1,2})?)$/.exec(s))) v = Math.round(parseFloat(m[1]) * 60);
+    if(v === null || !isFinite(v) || v < 0 || v > 72 * 60) return null;
+    if((m = /^(\d{1,2}):(\d{1,2})$/.exec(s)) && +m[2] > 59) return null;
+    return v;
+  }
+  function fmtHM(min){ min = Math.round(min); var neg = min < 0; min = Math.abs(min); return (neg ? '-' : '') + Math.floor(min / 60) + ':' + ('0' + (min % 60)).slice(-2); }
+
+  /* "13:30", "1:30 pm", "1:30p", "1pm", "1330", "noon" -> minutes after midnight. null when unreadable. */
+  function parseClock(s){
+    s = String(s == null ? '' : s).trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, '');
+    if(!s) return null;
+    if(s === 'noon') return 720;
+    if(s === 'midnight') return 0;
+    var m = /^(\d{1,2})(?::?(\d{2}))?(am|pm|a|p)?$/.exec(s);
+    if(!m) return null;
+    var h = +m[1], mi = m[2] ? +m[2] : 0, ap = m[3] ? m[3].charAt(0) : '';
+    if(mi > 59) return null;
+    if(ap){ if(h < 1 || h > 12) return null; if(h === 12) h = 0; if(ap === 'p') h += 12; }
+    else if(h > 23) return null;
+    return h * 60 + mi;
+  }
+  function clock12(min){   // minutes after midnight (any day) -> "1:30 PM"
+    var t = ((Math.round(min) % DAY) + DAY) % DAY, h = Math.floor(t / 60), mi = t % 60;
+    return (h % 12 === 0 ? 12 : h % 12) + ':' + ('0' + mi).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  function clock24(min){ var t = ((Math.round(min) % DAY) + DAY) % DAY; return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2); }
+  function dayOffset(min){ return Math.floor(min / DAY); }
+
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function isoValid(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false; var t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))); return !isNaN(t) && t.toISOString().slice(0, 10) === d; }
+  function isoAdd(d, n){ var t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)); return t.toISOString().slice(0, 10); }
+  function weekday(d){ return WD[new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay()]; }
+  /* day label for a step `min` minutes after midnight of turn-in day `date` ("" date = "Turn-in day" / "Day before") */
+  function dayLabel(date, min){
+    var off = dayOffset(min);
+    if(!isoValid(date)) return off === 0 ? 'Turn-in day' : off === -1 ? 'Day before' : off === -2 ? '2 days before' : off > 0 ? 'Day after' : (-off) + ' days before';
+    return weekday(isoAdd(date, off));
+  }
+
+  /* ---------- the contest ---------- */
+  var MEATS = [   // a sample day only: every team changes these (bizz-n18 12-04, tuned so the sample shows 3 tight spots, all near turn-in)
+    {key:'chicken', name:'Chicken', turn:'12:00', steps:[
+      ['Trim and season thighs', '6:00'], ['Light the cooker', '4:00'], ['Chicken on', '3:30'], ['Into the butter bath', '1:45'],
+      ['Sauce and set', '0:40'], ['Box chicken', '0:15'], ['Walk chicken to turn-in', '0:05']]},
+    {key:'ribs', name:'Pork Ribs', turn:'12:30', steps:[
+      ['Trim and season ribs', '6:00'], ['Ribs on', '5:30'], ['Wrap ribs', '3:15'], ['Unwrap, sauce, set', '1:00'],
+      ['Rest and slice', '0:20'], ['Box ribs', '0:10'], ['Walk ribs to turn-in', '0:05']]},
+    {key:'pork', name:'Pork', turn:'13:00', steps:[
+      ['Pork butts on', '13:00'], ['Spritz pork', '9:00'], ['Wrap pork', '6:20'], ['Pull and rest in cooler', '3:00'],
+      ['Pull, pick money muscle', '0:45'], ['Box pork', '0:20'], ['Walk pork to turn-in', '0:05']]},
+    {key:'brisket', name:'Brisket', turn:'13:30', steps:[
+      ['Light the brisket cooker', '16:00'], ['Brisket on', '15:00'], ['Spritz brisket', '11:00'], ['Wrap brisket', '7:15'],
+      ['Probe check', '4:30'], ['Pull and rest in cooler', '3:00'], ['Slice flat and burnt ends', '0:40'], ['Box brisket', '0:20'], ['Walk brisket to turn-in', '0:05']]}
+  ];
+  var seq = 0;
+  function id(p){ seq++; return (p || 'x') + Date.now().toString(36) + seq.toString(36); }
+  function blankContest(date){
+    return {v:1, id:id('c'), name:'', date:date || '', gap:'10', heads:'5',
+      meats:MEATS.map(function(m){ return {id:id('m'), key:m.key, name:m.name, turn:m.turn, on:true,
+        steps:m.steps.map(function(s){ return {id:id('s'), label:s[0], before:s[1]}; })}; })};
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  /* a fresh copy for the next contest: new ids for the contest only (step ids stay so "last time" notes still line up) */
+  function nextFrom(c, date, name){ var n = clone(c); n.id = id('c'); n.date = date || ''; n.name = name || ''; n.from = c.id; return n; }
+
+  function str(x, n){ return String(x == null ? '' : x).slice(0, n); }
+  /* clean anything read from storage or a shared link; returns null when it isn't a contest */
+  function sane(c){
+    if(!c || typeof c !== 'object' || !Array.isArray(c.meats)) return null;
+    var out = {v:1, id:/^[A-Za-z0-9]{1,24}$/.test(c.id || '') ? c.id : id('c'), name:str(c.name, 80), date:isoValid(c.date) ? c.date : '',
+      gap:str(c.gap, 4) || '10', heads:str(c.heads, 4) || '5', meats:[]};
+    if(c.from && /^[A-Za-z0-9]{1,24}$/.test(c.from)) out.from = c.from;
+    c.meats.slice(0, 12).forEach(function(m){
+      if(!m || typeof m !== 'object') return;
+      var mm = {id:/^[A-Za-z0-9]{1,24}$/.test(m.id || '') ? m.id : id('m'), key:str(m.key, 16), name:str(m.name, 40) || 'Meat', turn:str(m.turn, 10), on:m.on !== false, steps:[]};
+      (Array.isArray(m.steps) ? m.steps : []).slice(0, 40).forEach(function(s){
+        if(!s || typeof s !== 'object') return;
+        mm.steps.push({id:/^[A-Za-z0-9]{1,24}$/.test(s.id || '') ? s.id : id('s'), label:str(s.label, 80), before:str(s.before, 10), done:!!s.done});
+      });
+      out.meats.push(mm);
+    });
+    return out;
+  }
+
+  /* every step on one clock. min = minutes after midnight of turn-in day (negative = the day before). Bad times are listed in `bad`. */
+  function timeline(c){
+    var rows = [], bad = [];
+    c.meats.forEach(function(m, mi){
+      if(!m.on) return;
+      var turn = parseClock(m.turn);
+      if(turn === null){ bad.push({meat:m.id, what:'turn', name:m.name}); return; }
+      m.steps.forEach(function(s, si){
+        var b = parseHM(s.before);
+        if(b === null){ if(String(s.before).trim() || String(s.label).trim()) bad.push({meat:m.id, step:s.id, what:'before', name:m.name, label:s.label}); return; }
+        rows.push({meat:m.id, mi:mi, meatName:m.name, step:s.id, si:si, label:s.label || '(step)', before:b, min:turn - b, turn:turn});
+      });
+      rows.push({meat:m.id, mi:mi, meatName:m.name, step:'turn-' + m.id, si:999, label:m.name + ' turn-in', before:0, min:turn, turn:turn, isTurn:true});
+    });
+    rows.sort(function(a, b){ return a.min - b.min || (a.isTurn ? 1 : 0) - (b.isTurn ? 1 : 0) || a.mi - b.mi || a.si - b.si; });
+    return {rows:rows, bad:bad};
+  }
+
+  /* two jobs for different meats closer than `gap` minutes = somebody has two places to be. Turn-ins themselves count as jobs. */
+  function clashes(rows, gap){
+    gap = Math.max(0, Math.min(120, +gap || 0));
+    var out = [];
+    if(!gap) return out;
+    for(var i = 0; i < rows.length; i++){
+      for(var j = i + 1; j < rows.length && rows[j].min - rows[i].min < gap; j++){
+        if(rows[j].meat !== rows[i].meat) out.push({a:rows[i], b:rows[j], apart:rows[j].min - rows[i].min});
+      }
+    }
+    return out;
+  }
+  /* turn-ins closer than 10 minutes, or out of order against a known order, are almost always a typo */
+  function turnWarnings(c){
+    var w = [], on = c.meats.filter(function(m){ return m.on; });
+    var t = on.map(function(m){ return {m:m, t:parseClock(m.turn)}; }).filter(function(x){ return x.t !== null; }).sort(function(a, b){ return a.t - b.t; });
+    for(var i = 1; i < t.length; i++) if(t[i].t - t[i - 1].t < 10) w.push(t[i - 1].m.name + ' and ' + t[i].m.name + ' turn in ' + (t[i].t - t[i - 1].t) + ' min apart');
+    return w;
+  }
+
+  /* real Date for a row, in the browser's own time zone (DST handled by Date) */
+  function when(date, min){ return new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 0, min); }
+
+  /* what the live screen shows at `now` (ms). done = {stepId:1}. */
+  function live(c, rows, now, done){
+    done = done || {};
+    if(!isoValid(c.date)) return {ok:false, why:'date'};
+    var list = rows.map(function(r){ return {r:r, at:when(c.date, r.min).getTime()}; });
+    var due = list.filter(function(x){ return x.at <= now && !done[x.r.step]; });
+    var next = list.filter(function(x){ return x.at > now; });
+    var last = list.length ? list[list.length - 1].at : 0;
+    return {ok:true, due:due, next:next, first:list.length ? list[0].at : 0, last:last, over:list.length > 0 && now > last + 30 * 6e4, before:list.length > 0 && now < list[0].at - 6 * 36e5};
+  }
+  /* alarms that should ring between `from` (exclusive) and `to` (inclusive), ms. heads = minutes of warning before each step. */
+  function alarmsBetween(c, rows, from, to, heads){
+    var out = [];
+    if(!isoValid(c.date)) return out;
+    heads = Math.max(0, Math.min(60, +heads || 0));
+    rows.forEach(function(r){
+      var at = when(c.date, r.min).getTime();
+      if(at > from && at <= to) out.push({r:r, at:at, kind:'now'});
+      if(heads && at - heads * 6e4 > from && at - heads * 6e4 <= to) out.push({r:r, at:at - heads * 6e4, kind:'soon'});
+    });
+    out.sort(function(a, b){ return a.at - b.at || (a.kind === 'now' ? -1 : 1); });
+    return out;
+  }
+
+  /* ---------- calendar file (.ics): floating local times, so the phone puts each step at the wall-clock time at the contest ---------- */
+  function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function fold(line){   // RFC 5545: lines over 75 octets continue on the next line after a space
+    var out = [], cur = '', n = 0;
+    for(var i = 0; i < line.length; i++){
+      var ch = line.charAt(i), code = line.charCodeAt(i), b = code < 0x80 ? 1 : code < 0x800 ? 2 : (code >= 0xD800 && code <= 0xDBFF) ? 4 : 3;
+      if(code >= 0xDC00 && code <= 0xDFFF) b = 0;
+      if(n + b > (out.length ? 74 : 75)){ out.push(cur); cur = ''; n = 0; }
+      cur += ch; n += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  }
+  function stamp(d){ return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + 'T' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + '00'; }
+  function ics(c, rows, heads, nowMs){
+    if(!isoValid(c.date)) return '';
+    heads = Math.max(0, Math.min(60, +heads || 0));
+    var now = new Date(nowMs || Date.now()), utc = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//samsbench//Turn-In Clock//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc((c.name || 'Contest') + ' timeline')];
+    rows.forEach(function(r){
+      var d = when(c.date, r.min);
+      L.push('BEGIN:VEVENT', 'UID:' + c.id + '-' + r.step + '@samsbench.com', 'DTSTAMP:' + utc, 'DTSTART:' + stamp(d), 'DURATION:PT5M',
+        'SUMMARY:' + icsEsc((r.isTurn ? 'TURN-IN: ' : '') + r.label + (r.isTurn ? '' : ' (' + r.meatName + ')')),
+        'DESCRIPTION:' + icsEsc(r.isTurn ? r.meatName + ' turn-in at ' + clock12(r.min) : fmtHM(r.before) + ' before ' + r.meatName + ' turn-in (' + clock12(r.turn) + ')'),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(r.label), 'TRIGGER:PT0M', 'END:VALARM');
+      if(heads) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('In ' + heads + ' min: ' + r.label), 'TRIGGER:-PT' + heads + 'M', 'END:VALARM');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.map(fold).join('\r\n') + '\r\n';
+  }
+
+  /* ---------- team link: the timeline in the address after #t= (base64url of compact JSON) ---------- */
+  function b64u(s){
+    var bytes = unescape(encodeURIComponent(s));
+    var b = typeof btoa === 'function' ? btoa(bytes) : Buffer.from(bytes, 'binary').toString('base64');
+    return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64u(s){
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '=';
+    var bytes = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary');
+    return decodeURIComponent(escape(bytes));
+  }
+  function pack(c){
+    return b64u(JSON.stringify({n:c.name, d:c.date, g:c.gap, h:c.heads, m:c.meats.map(function(m){
+      return [m.name, m.turn, m.on ? 1 : 0, m.steps.map(function(s){ return [s.label, s.before]; }), m.key];
+    })}));
+  }
+  function unpack(s){
+    try{
+      if(String(s).length > 20000) return null;
+      var o = JSON.parse(unb64u(s));
+      if(!o || !Array.isArray(o.m)) return null;
+      return sane({name:o.n, date:o.d, gap:o.g, heads:o.h, meats:o.m.map(function(m){
+        return {name:m[0], turn:m[1], on:m[2] !== 0, key:m[4], steps:(Array.isArray(m[3]) ? m[3] : []).map(function(s){ return {label:s[0], before:s[1]}; })};
+      })});
+    }catch(e){ return null; }
+  }
+
+  /* ---------- the logbook: scores after a contest ---------- */
+  /* KCBS-style score (e.g. 172.5714) or place; both optional. Returns the cleaned entry or null when nothing was written. */
+  function cleanScore(x){
+    x = x || {};
+    var sc = String(x.score == null ? '' : x.score).trim().slice(0, 10), pl = String(x.place == null ? '' : x.place).trim().replace(/^#/, '').slice(0, 6), note = str(x.note, 600);
+    if(sc && !/^\d{1,3}(\.\d{1,6})?$/.test(sc)) sc = '';
+    if(pl && !/^\d{1,4}$/.test(pl)) pl = '';
+    return (sc || pl || note.trim()) ? {score:sc, place:pl, note:note} : null;
+  }
+  /* the latest earlier entry with a score or note for the same meat (matched by key, then by name) */
+  function lastFor(log, meat, beforeId){
+    for(var i = log.length - 1; i >= 0; i--){
+      var e = log[i]; if(e.id === beforeId) continue;
+      var hit = null;
+      (e.contest && e.contest.meats || []).forEach(function(m){ if(!hit && ((meat.key && m.key === meat.key) || m.name.toLowerCase() === meat.name.toLowerCase()) && e.scores && e.scores[m.id]) hit = {entry:e, s:e.scores[m.id]}; });
+      if(hit) return hit;
+    }
+    return null;
+  }
+  function logCsv(log){
+    var rows = [['Contest', 'Date', 'Meat', 'Turn-in', 'Score', 'Place', 'Note']];
+    log.forEach(function(e){ (e.contest.meats || []).forEach(function(m){ var s = e.scores && e.scores[m.id]; if(s) rows.push([e.contest.name, e.contest.date, m.name, m.turn, s.score, s.place, s.note]); }); });
+    return rows.map(function(r){ return r.map(function(v){ v = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+  }
+
+  return {parseHM:parseHM, fmtHM:fmtHM, parseClock:parseClock, clock12:clock12, clock24:clock24, dayOffset:dayOffset, dayLabel:dayLabel,
+    isoValid:isoValid, isoAdd:isoAdd, weekday:weekday, MEATS:MEATS, blankContest:blankContest, nextFrom:nextFrom, clone:clone, sane:sane, id:id,
+    timeline:timeline, clashes:clashes, turnWarnings:turnWarnings, when:when, live:live, alarmsBetween:alarmsBetween, ics:ics, fold:fold,
+    pack:pack, unpack:unpack, cleanScore:cleanScore, lastFor:lastFor, logCsv:logCsv};
+})();
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/turn-in-clock/';
+var APP_KEY = 'turn-in-clock';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_RMtuSTQWwM8Ho5q/';    // $19 one-time, returns to SITE?bought=1#proSec
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_r675VEOWa28Mx';     // same price; used with ?a=<affiliate>
+var CHECKOUT_YEAR = 'https://whop.com/checkout/ch_RSy567yemtcamFK/';    // $9 a year, returns to SITE?bought=1#proSec
+var CHECKOUT_YEAR_PLAN = 'https://whop.com/checkout/plan_fW5Y1gskLwtzm';
+var PRICE = '$19', PRICE_YEAR = '$9';
+/* gift codes are checked by app-bizz-api (11-25 attack fix #6); build.py writes their fingerprints to gift_hashes.json */
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+var GIFT_LEGACY = [];   // build.py leaves this empty
+var KEY = 'tic.v1', PROKEY = 'tic.pro', FREE_LOG = 1;
+var TEST_NOW = 0;   // tests only (TICP.setNow)
+function nowMs(){ return TEST_NOW || Date.now(); }
+
+/* ---------- measurement (GoatCounter). ?via= follows the visitor down the funnel (Rate Raise / Bunch Order pattern). ----------
+   Letters: each recipient has their own code (tca-xxxx with an audience, tcc-xxxx control; bulk lists tcb + 4 digits) and a pass-on
+   link (code + "-s"). Landing on your own code: via-<code>, once per browser. Landing on a pass-on link in a browser that never opened
+   the owner's own link: via-tcshare (group) at once, and via-<code>-s only when this browser really uses the tool (first edit, within
+   14 days), so a mail scanner or the recipient clicking their own pass-on link doesn't count as passing it on.
+   Team links (#t=) carry the sender's pass-on code when the sender came from a letter. */
+var GC_CODE = 'turninclock';
+var OWN_RE = /^(tc[ac](?=-)|tcb(?=\d))(?:-[a-z0-9]{4}|\d{4})(-s)?$/, VIA_EV = '', UNSHARE = '';
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (m[2] ? (m[1] === 'tcb' ? 'tcbshare' : 'tcshare') : m[1]) : v; }
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function seenVias(){ var a = lsGet('tic.vias', []); return Array.isArray(a) ? a : []; }
+var PENDING_S = '';   // pass-on code waiting for real use in this browser
+var SRC = (function(){
+  var q, v = '';
+  try{ q = new URLSearchParams(location.search); v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  VIA_EV = v;
+  try{
+    var m = OWN_RE.exec(v), seen = seenVias();
+    var shared = lsGet('tic.shared', []); if(!Array.isArray(shared)) shared = [];
+    if(m && !m[2]){
+      if(seen.indexOf(v) < 0){ seen.push(v); lsSet('tic.vias', seen.slice(-20)); if(shared.indexOf(v) >= 0) UNSHARE = v; }   // this browser fired via-<v>-s before: it was the recipient
+      else VIA_EV = '';   // own code again: counted once per browser
+    }
+    if(m && m[2]){
+      var own = v.slice(0, -2);
+      if(seen.indexOf(own) >= 0){ VIA_EV = ''; v = own; }   // their own pass-on link: still their own visit
+      else {
+        VIA_EV = (m[1] === 'tcb' ? 'tcbshare' : 'tcshare');
+        if(shared.indexOf(own) < 0){ var p = lsGet('tic.pendS', null); if(!p || p.v !== own) lsSet('tic.pendS', {v:own, t:Date.now()}); }
+      }
+    }
+    var ps = lsGet('tic.pendS', null);
+    if(ps && ps.v && Date.now() - ps.t < 14 * 864e5 && shared.indexOf(ps.v) < 0 && seen.indexOf(ps.v) < 0) PENDING_S = String(ps.v).replace(/[^a-z0-9-]/g, '').slice(0, 20);
+  }catch(e){}
+  try{
+    if(!v && q && q.get('a')) v = 'aff';
+    if(!v && /^#t=/.test(location.hash)) v = 'team';
+    if(v){ sessionStorage.setItem('tic.src', v); return viaGroup(v); }
+    return viaGroup(sessionStorage.getItem('tic.src') || '');
+  }catch(e){ return viaGroup(v); }
+})();
+function passCode(){ var seen = seenVias(), own = seen.length ? String(seen[seen.length - 1]) : ''; return /^(tc[ac]-[a-z0-9]{4}|tcb\d{4})$/.test(own) ? own + '-s' : ''; }
+function shareLink(){ var p = passCode(); return SITE + '?via=' + (p || 'share'); }
+var FUNNEL_EV = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'print':1, 'team-link':1, 'live-start':1, 'alarm-rang':1, 'log-saved':1, 'next-contest':1,
+  'open-team':1, 'team-used':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1, 'return-visit':1};
+var ALL_EVENTS = ['tool-start','timeline-made','timeline-used','print','team-link','live-start','alarm-rang','ics','log-saved','next-contest','csv','open-team','team-used',
+  'meat-added','step-added','new-contest','sound-test','return-visit','pro-view','pro-limit','buy-click','buy-once','buy-year','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
+var SELFTEST = SRC.indexOf('selftest') === 0;   // self-tests send only "<event>.selftest*" (marketing/TESTS.md)
+try{ if(SELFTEST) localStorage.setItem('tic.selftest', '1'); else if(localStorage.getItem('tic.selftest') === '1' && !SRC) SELFTEST = true; }catch(e){}
+var SKIP = false; try{ SKIP = localStorage.getItem('skipgc') === 't'; }catch(e){}
+function track(name){
+  if(SKIP) return;
+  try{
+    if(SELFTEST){ if(name.indexOf('via-') !== 0) name = name + '.' + (SRC || 'selftest'); QUEUE.push(name); drain(); return; }
+    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    QUEUE.push(name); drain();
+  }catch(e){}
+}
+/* One hit every 700 ms; the first waits 1.5 s after count.js loads (GoatCounter takes ~4/s per IP+UA and drops the rest). */
+var GC_WAIT = 0;
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++GC_WAIT > 40) return; SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }   // blocked for 16 s: give up quietly
+  if(!GC_READY){ GC_READY = Date.now(); }
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  var n = QUEUE.shift(); SENDING = true;
+  try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+function trackOnce(name){ if(HUSH || ONCE[name]) return; ONCE[name] = 1; track(name); }
+
+/* ---------- state ---------- */
+function isoToday(){ var d = new Date(nowMs()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+var S = load();
+function load(){
+  var st = lsGet(KEY, null), out = {v:1, cur:null, log:[], done:{}, edits:0, firstDay:'', usedDay:''};
+  if(st && st.v === 1){
+    out.cur = TIC.sane(st.cur);
+    out.log = (Array.isArray(st.log) ? st.log : []).slice(-400).map(function(e){
+      if(!e || typeof e !== 'object') return null;
+      var c = TIC.sane(e.contest); if(!c) return null;
+      var sc = {}; if(e.scores && typeof e.scores === 'object') Object.keys(e.scores).forEach(function(k){ if(/^[A-Za-z0-9]{1,24}$/.test(k)){ var v = TIC.cleanScore(e.scores[k]); if(v) sc[k] = v; } });
+      return {id:/^[A-Za-z0-9]{1,24}$/.test(e.id || '') ? e.id : TIC.id('l'), saved:+e.saved || 0, contest:c, scores:sc, note:String(e.note || '').slice(0, 600)};
+    }).filter(Boolean);
+    if(st.done && typeof st.done === 'object') Object.keys(st.done).slice(-40).forEach(function(k){ if(/^[A-Za-z0-9]{1,24}$/.test(k) && st.done[k] && typeof st.done[k] === 'object') out.done[k] = st.done[k]; });
+    out.edits = +st.edits || 0; out.firstDay = String(st.firstDay || '').slice(0, 10); out.usedDay = String(st.usedDay || '').slice(0, 10);
+  }
+  if(!out.cur) out.cur = TIC.blankContest('');
+  return out;
+}
+var UNSAVED = false;
+function save(){ UNSAVED = !lsSet(KEY, S); if(UNSAVED) say('This browser isn\'t saving (private window?). Print the sheet or copy the team link to keep it.'); }
+var C = function(){ return S.cur; };
+
+var PRO = lsGet(PROKEY, null) || {};
+if(typeof PRO !== 'object' || (PRO.email && typeof PRO.email !== 'string') || (PRO.gift && typeof PRO.gift !== 'string')) PRO = {};
+function isPro(){ return !!(PRO.email || PRO.gift); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]; }); }
+var toastT = 0;
+function say(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('on'); }, 4200); }
+function copyText(t){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); });
+  return Promise.resolve(fallback());
+  function fallback(){ try{ var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; } }
+}
+var COLORS = {chicken:['var(--chicken)', 1], ribs:['var(--ribs)', 0], pork:['var(--pork)', 1], brisket:['var(--brisket)', 0]};
+var EXTRA = [['var(--m5)', 0], ['var(--m6)', 0], ['#7a4a9a', 0], ['#a16207', 0]];
+function colorOf(m){
+  if(COLORS[m.key]) return COLORS[m.key];
+  var i = C().meats.filter(function(x){ return !COLORS[x.key]; }).indexOf(m); return EXTRA[(i < 0 ? 0 : i) % EXTRA.length];
+}
+var LETTER = {chicken:'C', ribs:'R', pork:'P', brisket:'B'};
+function letterOf(m){ return LETTER[m.key] || (m.name || '?').trim().charAt(0).toUpperCase() || '?'; }
+function tagHtml(m){ var c = colorOf(m); return '<span class="tag' + (c[1] ? ' dark' : '') + '" style="background:' + c[0] + '">' + esc(letterOf(m)) + '</span>'; }
+function meatById(id){ var f = null; C().meats.forEach(function(m){ if(m.id === id) f = m; }); return f; }
+function dateText(d){ return TIC.isoValid(d) ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) : ''; }
+
+/* ---------- render: contest ---------- */
+function renderContest(){
+  var c = C();
+  $('cName').value = c.name; $('cDate').value = c.date;
+  $('cGap').value = ['0','5','10','15','20','30'].indexOf(c.gap) >= 0 ? c.gap : '10';
+  $('cHeads').value = ['0','5','10','15'].indexOf(c.heads) >= 0 ? c.heads : '5';
+}
+/* ---------- render: lanes ---------- */
+function stepClock(m, s){
+  var turn = TIC.parseClock(m.turn), b = TIC.parseHM(s.before);
+  if(turn === null || b === null) return {t:'', day:''};
+  return {t:TIC.clock24(turn - b), day:TIC.dayLabel(C().date, turn - b)};
+}
+function sortSteps(m){
+  m.steps.sort(function(a, b){ var x = TIC.parseHM(a.before), y = TIC.parseHM(b.before); if(x === null && y === null) return 0; if(x === null) return 1; if(y === null) return -1; return y - x; });
+}
+function renderLanes(){
+  var html = C().meats.map(function(m){
+    var c = colorOf(m), last = TIC.lastFor(S.log, m, null);
+    var lastHtml = '';
+    if(last){
+      var e = last.entry, s = last.s;
+      lastHtml = '<p class="last"><b>Last time</b> (' + esc(e.contest.name || 'contest') + (e.contest.date ? ', ' + esc(dateText(e.contest.date)) : '') + '): '
+        + [s.score ? esc(s.score) : '', s.place ? 'place ' + esc(s.place) : ''].filter(Boolean).join(', ') + (s.note ? (s.score || s.place ? '. ' : '') + esc(s.note) : '') + '</p>';
+    }
+    return '<article class="lane' + (m.on ? '' : ' off') + '" data-meat="' + m.id + '" style="--c:' + c[0] + '">'
+      + '<header>' + tagHtml(m) + '<input class="mname" data-k="name" value="' + esc(m.name) + '" aria-label="Category name" maxlength="40">'
+      + '<button class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
+      + '<div class="turnrow"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(TIC.parseClock(m.turn) === null ? '' : TIC.clock24(TIC.parseClock(m.turn))) + '">'
+      + '<label class="on"><input type="checkbox" data-k="on"' + (m.on ? ' checked' : '') + '> Cooking this</label></div>'
+      + lastHtml
+      + '<div class="steps"><p class="phint">Left box: hours before turn-in. Right: the clock time it lands on.</p><div class="srow head"><span>Step</span><span>Before turn-in</span><span>On the clock</span><span></span></div>'
+      + m.steps.map(function(s){
+          var ck = stepClock(m, s), bad = TIC.parseHM(s.before) === null;
+          return '<div class="srow' + (bad ? ' bad' : '') + '" data-step="' + s.id + '"><span class="lab"><input data-s="label" value="' + esc(s.label) + '" aria-label="Step" placeholder="What happens" maxlength="80"></span>'
+            + '<span class="bfc"><input class="bf" data-s="before" value="' + esc(s.before) + '" inputmode="decimal" placeholder="h:mm" aria-label="Hours before turn-in" title="Hours:minutes before turn-in"></span>'
+            + '<span class="ckc"><input class="ck" type="time" data-s="clock" value="' + esc(ck.t) + '" aria-label="Clock time"><span class="dl">' + esc(ck.day) + '</span></span>'
+            + '<span class="xc"><button class="x" data-delstep="' + s.id + '" aria-label="Remove step">×</button></span></div>';
+        }).join('')
+      + '</div><button class="btn ghost small addStep" data-addstep="' + m.id + '">+ Step</button></article>';
+  }).join('');
+  $('lanes').innerHTML = html;
+}
+function refreshRow(m, s){
+  var tr = document.querySelector('.lane[data-meat="' + m.id + '"] .srow[data-step="' + s.id + '"]'); if(!tr) return;
+  var ck = stepClock(m, s), inp = tr.querySelector('[data-s=clock]');
+  if(document.activeElement !== inp) inp.value = ck.t;
+  tr.querySelector('.dl').textContent = ck.day;
+  tr.classList.toggle('bad', TIC.parseHM(s.before) === null);
+}
+function refreshLaneClocks(m){ m.steps.forEach(function(s){ refreshRow(m, s); }); }
+
+/* ---------- render: the board ---------- */
+var TL = null;
+function compute(){ TL = TIC.timeline(C()); return TL; }
+function renderBoard(){
+  var c = C(), tl = compute(), cl = TIC.clashes(tl.rows, +c.gap), byStep = {};
+  cl.forEach(function(x){ (byStep[x.b.step] = byStep[x.b.step] || []).push(x); (byStep[x.a.step] = byStep[x.a.step] || []); });
+  var notes = '';
+  var tw = TIC.turnWarnings(c);
+  if(tw.length) notes += '<p class="note warn"><b>Check your turn-in times:</b> ' + esc(tw.join('; ')) + '.</p>';
+  if(tl.bad.length) notes += '<p class="note warn">' + tl.bad.length + ' step' + (tl.bad.length === 1 ? ' has a time' : 's have times') + ' this can\'t read (marked in red above). Use hours:minutes, like 3:30.</p>';
+  if(+c.gap && tl.rows.length){
+    var pairs = cl.filter(function(x){ return !(x.a.isTurn && x.b.isTurn); });
+    notes += pairs.length ? '<p class="note warn"><b>' + pairs.length + ' place' + (pairs.length === 1 ? '' : 's') + ' where two jobs are less than ' + esc(c.gap) + ' min apart.</b> Fine with two cooks; with one, move a step.</p>'
+                          : '<p class="note ok">No two jobs closer than ' + esc(c.gap) + ' min.</p>';
+  }
+  $('sheetNotes').innerHTML = notes;
+  if(!tl.rows.length){ $('board').innerHTML = '<p class="empty">Tick "Cooking this" on at least one meat and give it a turn-in time.</p>'; return; }
+  var out = '', curDay = null;
+  tl.rows.forEach(function(r){
+    var d = TIC.dayLabel(c.date, r.min);
+    if(d !== curDay){ if(curDay !== null) out += '</ol>'; out += '<div class="day">' + esc(d) + (TIC.isoValid(c.date) ? ' ' + esc(new Date(Date.UTC(+c.date.slice(0, 4), +c.date.slice(5, 7) - 1, +c.date.slice(8, 10) + TIC.dayOffset(r.min))).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})) : '') + '</div><ol>'; curDay = d; }
+    var m = meatById(r.meat), clash = (byStep[r.step] || []).filter(function(x){ return x.b.step === r.step && !(x.a.isTurn && x.b.isTurn); });
+    out += '<li class="' + (r.isTurn ? 'turn' : '') + (clash.length ? ' isclash' : '') + '"><span class="t">' + TIC.clock12(r.min) + '</span>' + (m ? tagHtml(m) : '')
+      + '<span class="w">' + esc(r.label) + (r.isTurn ? '' : '<small>' + TIC.fmtHM(r.before) + ' before ' + esc(r.meatName) + ' turn-in</small>')
+      + clash.map(function(x){ return '<span class="clash">' + x.apart + ' min after ' + esc(x.a.label) + '</span>'; }).join('') + '</span></li>';
+  });
+  $('board').innerHTML = out + '</ol>';
+}
+
+/* ---------- render: scores and logbook ---------- */
+var DRAFT = {};   // unsaved scores for the current contest, by meat id
+function renderScores(){
+  var on = C().meats.filter(function(m){ return m.on; });
+  $('scoreGrid').innerHTML = on.map(function(m){
+    var d = DRAFT[m.id] || {};
+    return '<div class="scoreCard" style="--c:' + colorOf(m)[0] + '" data-sc="' + m.id + '"><div class="row" style="align-items:center;margin-bottom:6px">' + tagHtml(m) + '<h3>' + esc(m.name) + '</h3></div>'
+      + '<div class="row"><div><label for="sc_' + m.id + '">Score</label><input id="sc_' + m.id + '" data-f="score" inputmode="decimal" placeholder="e.g. 172.5714" value="' + esc(d.score || '') + '"></div>'
+      + '<div><label for="pl_' + m.id + '">Place</label><input id="pl_' + m.id + '" data-f="place" inputmode="numeric" placeholder="e.g. 9" value="' + esc(d.place || '') + '"></div></div>'
+      + '<label for="nt_' + m.id + '" style="margin-top:6px">What to change next time</label><textarea id="nt_' + m.id + '" data-f="note" maxlength="600" placeholder="e.g. wrap 30 min earlier, bark too dark">' + esc(d.note || '') + '</textarea></div>';
+  }).join('') || '<p>Turn on at least one meat above.</p>';
+}
+function renderLog(){
+  var list = S.log.slice().reverse();
+  $('logList').innerHTML = list.length ? '<h3 style="margin-top:8px">My logbook</h3>' + list.map(function(e){
+    var rows = e.contest.meats.filter(function(m){ return e.scores[m.id]; }).map(function(m){ var s = e.scores[m.id]; return '<tr><td>' + esc(m.name) + '</td><td>' + esc(TIC.parseClock(m.turn) === null ? '' : TIC.clock12(TIC.parseClock(m.turn))) + '</td><td>' + esc(s.score) + '</td><td>' + esc(s.place) + '</td><td>' + esc(s.note) + '</td></tr>'; }).join('');
+    return '<article class="entry"><h3>' + esc(e.contest.name || 'Contest') + (e.contest.date ? ' · ' + esc(dateText(e.contest.date)) : '') + '</h3>'
+      + (rows ? '<table><thead><tr><th>Meat</th><th>Turn-in</th><th>Score</th><th>Place</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table>' : '')
+      + (e.note ? '<p>' + esc(e.note) + '</p>' : '')
+      + '<div class="row"><button class="btn small" data-next="' + e.id + '">Use for my next contest</button><button class="btn ghost small" data-dellog="' + e.id + '">Delete</button></div></article>';
+  }).join('') : '';
+}
+
+/* ---------- Pro ---------- */
+function affCode(){
+  var a = ''; try{ a = (new URLSearchParams(location.search).get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if(a) lsSet('tic.aff', {a:a, t:Date.now()}); else { var s = lsGet('tic.aff', null); if(s && s.a && Date.now() - s.t < 60 * 864e5) a = String(s.a).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); } }catch(e){}
+  return a;
+}
+function renderPro(){
+  var a = affCode();
+  $('buyLink').href = a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; $('buyLink').textContent = 'Get Pro for ' + PRICE;
+  $('buyYear').href = a ? CHECKOUT_YEAR_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_YEAR; $('buyYear').textContent = 'Get Pro for ' + PRICE_YEAR + '/yr';
+  $('priceOnce').textContent = PRICE; $('priceYear').textContent = PRICE_YEAR; $('freeN').textContent = FREE_LOG;
+  if(isPro()){
+    $('proBuy').hidden = true;
+    $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
+  } else {
+    $('proBuy').hidden = false;
+    $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
+  }
+  ['btnIcs', 'btnCsv'].forEach(function(id){ $(id).classList.toggle('pro', !isPro()); });
+}
+function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+var unlocking = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return [hx, ok]; }); }).then(function(x){
+      unlocking = false;
+      if(x[1]){ PRO = {gift:x[0].slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + x[0].slice(0, 8)); msg.textContent = ''; renderPro(); say('Pro unlocked. Enjoy!'); }
+      else msg.innerHTML = '<span class="err">That code didn\'t match. Check the email it came in, or use the email you paid with.</span>';
+    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app:APP_KEY, email:v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase(), t:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+/* yearly buyers: the email is asked again once a month; only the checker's own "not valid" turns Pro off (no network = keep it) */
+function recheck(){
+  if(!PRO.email || (PRO.t && nowMs() - PRO.t < 30 * 864e5)) return;
+  fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app:APP_KEY, email:PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.t = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); $('proMsg').innerHTML = '<span class="err">Your Pro year has ended. Renew below; your logbook is still here.</span>'; }
+    }).catch(function(){});
+}
+/* The checkout is on another site: hand buy-click straight to count.js (not the queue) and go within about a second. */
+var buying = false;
+window.addEventListener('pageshow', function(){ buying = false; });
+function buyClick(e, a, kind){
+  if(e.ctrlKey || e.metaKey || e.shiftKey){ track('buy-click'); track('buy-' + kind); return; }
+  e.preventDefault(); if(buying) return; buying = true;
+  var url = a.href, names = SELFTEST ? ['buy-click.' + SRC, 'buy-' + kind + '.' + SRC] : (SRC ? ['buy-click.' + SRC, 'buy-click', 'buy-' + kind] : ['buy-click', 'buy-' + kind]);
+  var gc = window.goatcounter && window.goatcounter.count && !SKIP;
+  function hit(n){ try{ window.goatcounter.count({path:n, title:n, event:true}); }catch(err){} }
+  if(gc) names.forEach(function(n, i){ setTimeout(function(){ hit(n); }, i * 450); });
+  setTimeout(function(){ location.href = url; }, gc ? names.length * 450 : 150);
+  setTimeout(function(){ buying = false; }, 3000);
+}
+['buyLink', 'buyYear'].forEach(function(id){ $(id).addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track('buy-' + (id === 'buyYear' ? 'year' : 'once')); } }); });
+
+/* ---------- use ---------- */
+function started(){
+  trackOnce('tool-start');
+  if(PENDING_S && !ONCE['s-' + PENDING_S]){
+    ONCE['s-' + PENDING_S] = 1; track('via-' + PENDING_S + '-s');
+    var sh = lsGet('tic.shared', []); if(!Array.isArray(sh)) sh = []; if(sh.indexOf(PENDING_S) < 0){ sh.push(PENDING_S); lsSet('tic.shared', sh.slice(-20)); }
+    try{ localStorage.removeItem('tic.pendS'); }catch(e){}
+    PENDING_S = '';
+  }
+  if(!S.firstDay){ S.firstDay = isoToday(); }
+}
+function edited(){ started(); S.edits = (S.edits || 0) + 1; if(S.edits >= 3) trackOnce('timeline-made'); }
+function used(what){ track(what); if(S.edits > 0) trackOnce('timeline-used'); if(S.usedDay !== isoToday()){ S.usedDay = isoToday(); save(); } }
+function afterEdit(){ save(); renderBoard(); }
+
+function printSheet(){
+  var c = C(), tl = compute();
+  if(!tl.rows.length){ say('Nothing to print yet: turn on a meat and give it a turn-in time.'); return; }
+  var curDay = null, body = '';
+  tl.rows.forEach(function(r){
+    var d = TIC.dayLabel(c.date, r.min);
+    if(d !== curDay){ body += '<tr class="dayrow"><td colspan="4">' + esc(d) + '</td></tr>'; curDay = d; }
+    body += '<tr class="' + (r.isTurn ? 'turn' : '') + '"><td class="box"><span></span></td><td class="t">' + TIC.clock12(r.min) + '</td><td><span class="ptag">' + esc(r.meatName) + '</span>' + esc(r.label) + '</td><td>' + (r.isTurn ? 'TURN-IN' : TIC.fmtHM(r.before) + ' before') + '</td></tr>';
+  });
+  $('printArea').innerHTML = '<h1>' + esc(c.name || 'Contest timeline') + '</h1><p class="sub">' + esc(dateText(c.date) || 'Turn-in day') + ' · Turn-ins: '
+    + c.meats.filter(function(m){ return m.on && TIC.parseClock(m.turn) !== null; }).map(function(m){ return esc(m.name) + ' ' + TIC.clock12(TIC.parseClock(m.turn)); }).join(', ') + '</p>'
+    + '<table><thead><tr><th></th><th>Time</th><th>Step</th><th>Before turn-in</th></tr></thead><tbody>' + body + '</tbody></table><p class="foot">Made with Turn-In Clock · samsbench.com/turn-in-clock</p>';
+  used('print');
+  setTimeout(function(){ window.print(); }, 50);
+}
+function teamLink(){
+  var p = passCode();
+  return SITE + (p ? '?via=' + p : '') + '#t=' + TIC.pack(C());
+}
+function downloadFile(name, text, type){
+  var blob = new Blob([text], {type:type}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function slug(s){ return (String(s || 'contest').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contest').slice(0, 40); }
+function doIcs(){
+  if(!isPro()){ proGate('Phone calendar alarms'); return; }
+  var c = C(), tl = compute();
+  if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, so the calendar knows which night is which.'); $('cDate').focus(); return; }
+  if(!tl.rows.length){ say('Nothing to add yet.'); return; }
+  downloadFile(slug(c.name) + '-timeline.ics', TIC.ics(c, tl.rows, +c.heads), 'text/calendar');
+  used('ics');
+  say('Calendar file downloaded. Open it on your phone and tap "Add all". Check one alarm in the calendar before the contest.');
+}
+
+/* ---------- live clock ---------- */
+var LIVE = {on:false, timer:0, last:0, sound:true, wake:null, actx:null};
+function doneMap(){ var id = C().id; return S.done[id] || (S.done[id] = {}); }
+function beep(times){
+  if(!LIVE.sound) return;
+  try{
+    var A = window.AudioContext || window.webkitAudioContext; if(!A) return;
+    var ctx = LIVE.actx || (LIVE.actx = new A()); if(ctx.state === 'suspended') ctx.resume();
+    for(var i = 0; i < times; i++){
+      var o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + i * 0.32;
+      o.type = 'square'; o.frequency.value = i % 2 ? 880 : 1175; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.start(t0); o.stop(t0 + 0.28);
+    }
+  }catch(e){}
+}
+function ring(a){
+  var big = a.kind === 'now';
+  beep(big ? 9 : 3);
+  try{ if(navigator.vibrate) navigator.vibrate(big ? [400, 150, 400, 150, 400] : [200]); }catch(e){}
+  var lv = $('liveView'); lv.classList.remove('flash'); void lv.offsetWidth; if(big) lv.classList.add('flash');
+  try{ if(document.hidden && window.Notification && Notification.permission === 'granted') new Notification(big ? a.r.label : 'In ' + C().heads + ' min: ' + a.r.label, {body:a.r.isTurn ? 'Turn-in' : a.r.meatName, tag:a.r.step + a.kind}); }catch(e){}
+  if(big && !a.r.isTurn) trackOnce('alarm-rang');
+}
+function keepAwake(){
+  try{ if(navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function(w){ LIVE.wake = w; renderLiveWarn(); w.addEventListener('release', function(){ LIVE.wake = null; renderLiveWarn(); }); }, function(){ LIVE.wake = null; renderLiveWarn(); }); }catch(e){}
+}
+function renderLiveWarn(){
+  var t = LIVE.wake ? 'Screen will stay on while this is open. ' : 'This phone may turn the screen off: set auto-lock to never while cooking, or use the calendar alarms. ';
+  if(!TIC.isoValid(C().date)) t = 'Set the turn-in day on the main page first. ';
+  $('liveWarn').textContent = t + 'Alarms ring only while this page is open.';
+}
+function startLive(){
+  var c = C();
+  if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, so the clock knows which day each step is.'); $('cDate').focus(); return; }
+  if(!compute().rows.length){ say('Nothing to ring yet: turn on a meat and give it a turn-in time.'); return; }
+  LIVE.on = true; LIVE.last = nowMs(); $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
+  document.body.style.overflow = 'hidden';
+  beep(1);   // unlocks sound on phones: it has to start from a tap
+  try{ if(window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
+  keepAwake(); renderLiveWarn(); tick();
+  clearInterval(LIVE.timer); LIVE.timer = setInterval(tick, 1000);
+  used('live-start');
+  $('btnLiveClose').focus();
+}
+function stopLive(){ LIVE.on = false; clearInterval(LIVE.timer); $('liveView').hidden = true; document.body.style.overflow = ''; try{ if(LIVE.wake) LIVE.wake.release(); }catch(e){} LIVE.wake = null; }
+function cd(ms){ var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + x).slice(-2); }
+function tick(){
+  if(!LIVE.on) return;
+  var c = C(), rows = TL ? TL.rows : compute().rows, now = nowMs();
+  if(now - LIVE.last > 3 * 36e5) LIVE.last = now - 1000;   // phone slept for hours: don't ring every missed step at once, show them as due instead
+  var al = TIC.alarmsBetween(c, rows, LIVE.last, now, +c.heads);
+  LIVE.last = now;
+  if(al.length) ring(al.filter(function(a){ return a.kind === 'now'; })[0] || al[0]);
+  var d = new Date(now);
+  $('liveNow').textContent = d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  var st = TIC.live(c, rows, now, doneMap());
+  if(!st.ok) return;
+  $('liveDue').innerHTML = (st.due.length > 1 ? '<div class="row"><button class="btn ghost small" id="btnAllDone">Mark all ' + st.due.length + ' as done</button></div>' : '') + st.due.slice(-6).map(function(x){ var m = meatById(x.r.meat); return '<div class="dueItem">' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '<br><small>due ' + TIC.clock12(x.r.min) + '</small></span><button class="btn small" data-done="' + x.r.step + '">Done</button></div>'; }).join('');
+  var nx = st.next[0];
+  $('liveNext').innerHTML = nx ? '<div class="lbl">Next · ' + TIC.clock12(nx.r.min) + '</div><div class="what">' + esc(nx.r.label) + (nx.r.isTurn ? '' : ' · ' + esc(nx.r.meatName)) + '</div><div class="cd">in ' + cd(nx.at - now) + '</div>'
+    : '<div class="what">' + (st.over ? 'All turned in. Good luck at awards.' : 'Last step is due.') + '</div>';
+  var dm = doneMap();
+  $('liveList').innerHTML = st.next.slice(1, 9).map(function(x){ var m = meatById(x.r.meat); return '<li class="' + (dm[x.r.step] ? 'done' : '') + '"><span class="t">' + TIC.clock12(x.r.min) + '</span>' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '</span></li>'; }).join('');
+}
+document.addEventListener('visibilitychange', function(){ if(LIVE.on && document.visibilityState === 'visible'){ keepAwake(); tick(); } });
+
+/* ---------- events ---------- */
+var SET = {cName:'name', cDate:'date', cGap:'gap', cHeads:'heads'};
+document.addEventListener('input', function(e){
+  var t = e.target, c = C();
+  if(SET[t.id]){
+    c[SET[t.id]] = t.value.slice(0, 80); edited(); afterEdit();
+    if(t.id === 'cDate') C().meats.forEach(refreshLaneClocks);
+    return;
+  }
+  var lane = t.closest && t.closest('.lane'); if(lane){
+    var m = meatById(lane.getAttribute('data-meat')); if(!m) return;
+    var k = t.getAttribute('data-k'), sk = t.getAttribute('data-s');
+    if(k === 'name'){ m.name = t.value.slice(0, 40); edited(); afterEdit(); var tg = lane.querySelector('header .tag'); if(tg) tg.textContent = letterOf(m); return; }
+    if(k === 'turn'){ if(!t.value) return; m.turn = t.value; edited(); afterEdit(); refreshLaneClocks(m); return; }
+    if(k === 'on') return;   // change handler
+    var tr = t.closest('.srow'), s = null; if(tr) m.steps.forEach(function(x){ if(x.id === tr.getAttribute('data-step')) s = x; });
+    if(!s) return;
+    if(sk === 'label'){ s.label = t.value.slice(0, 80); edited(); afterEdit(); return; }
+    if(sk === 'before'){ s.before = t.value.slice(0, 10); edited(); afterEdit(); refreshRow(m, s); return; }
+    if(sk === 'clock'){
+      var turn = TIC.parseClock(m.turn), want = TIC.parseClock(t.value); if(turn === null || want === null) return;
+      var old = TIC.parseHM(s.before), base = ((turn - want) % 1440 + 1440) % 1440, best = base, k2;
+      if(old !== null) for(k2 = 0; k2 < 3; k2++){ var cand = base + k2 * 1440; if(Math.abs(cand - old) < Math.abs(best - old)) best = cand; }
+      s.before = TIC.fmtHM(best); edited(); afterEdit();
+      var bf = tr.querySelector('[data-s=before]'); if(bf) bf.value = s.before; refreshRow(m, s); return;
+    }
+  }
+  var sc = t.closest && t.closest('[data-sc]'); if(sc){ var id = sc.getAttribute('data-sc'); (DRAFT[id] = DRAFT[id] || {})[t.getAttribute('data-f')] = t.value; started(); return; }
+});
+document.addEventListener('change', function(e){
+  var t = e.target, lane = t.closest && t.closest('.lane');
+  if(lane && t.getAttribute('data-k') === 'on'){ var m = meatById(lane.getAttribute('data-meat')); if(m){ m.on = t.checked; edited(); afterEdit(); renderLanes(); renderScores(); } return; }
+  if(lane && t.getAttribute('data-s') === 'before'){ var m2 = meatById(lane.getAttribute('data-meat')); if(m2){ var before = m2.steps.map(function(s){ return s.id; }).join(); sortSteps(m2); if(m2.steps.map(function(s){ return s.id; }).join() !== before){ save(); renderLanes(); var f = document.querySelector('.srow[data-step="' + t.closest('.srow').getAttribute('data-step') + '"] [data-s=before]'); if(f) f.focus(); } } }
+  if(lane && t.getAttribute('data-s') === 'clock'){ var m3 = meatById(lane.getAttribute('data-meat')); if(m3){ sortSteps(m3); save(); renderLanes(); } }
+});
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('button,a') : null; if(!t) return;
+  var c = C();
+  if(t.id === 'buyLink'){ buyClick(e, t, 'once'); return; }
+  if(t.id === 'buyYear'){ buyClick(e, t, 'year'); return; }
+  if(t.id === 'btnUnlock'){ unlock(); return; }
+  if(t.id === 'btnLive'){ startLive(); return; }
+  if(t.id === 'btnLiveClose'){ stopLive(); $('btnLive').focus(); return; }
+  if(t.id === 'btnSound'){ LIVE.sound = !LIVE.sound; t.textContent = LIVE.sound ? 'Sound on' : 'Sound off'; t.setAttribute('aria-pressed', String(LIVE.sound)); return; }
+  if(t.id === 'btnTest'){ var keep = LIVE.sound; LIVE.sound = true; ring({kind:'now', r:{label:'Test alarm', meatName:'', step:'test', isTurn:true}}); LIVE.sound = keep; track('sound-test'); return; }
+  if(t.id === 'btnPrint'){ printSheet(); return; }
+  if(t.id === 'btnIcs'){ doIcs(); return; }
+  if(t.id === 'btnTeam'){ var L = teamLink(); copyText(L).then(function(ok){ say(ok ? 'Team link copied. Send it to your team: it opens this timeline on their phone.' : 'Couldn\'t copy. Long-press to copy: ' + L.slice(0, 60) + '…'); }); used('team-link'); return; }
+  if(t.id === 'btnShare'){ var L2 = shareLink(); copyText(L2).then(function(ok){ say(ok ? 'Link copied. Paste it into a text, email or group post.' : 'Couldn\'t copy. The link is ' + L2); }); trackOnce('share-copy'); return; }
+  if(t.id === 'btnAddMeat'){
+    c.meats.push({id:TIC.id('m'), key:'', name:'Ancillary', turn:'', on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'2:00'}, {id:TIC.id('s'), label:'Box it', before:'0:15'}]});
+    edited(); afterEdit(); renderLanes(); renderScores(); track('meat-added');
+    var ins = document.querySelectorAll('.lane input.mname'); if(ins.length){ ins[ins.length - 1].focus(); ins[ins.length - 1].select(); }
+    return;
+  }
+  if(t.id === 'btnNewContest'){
+    if(!confirm('Start a new contest? This clears the current timeline (your logbook stays). To reuse this timeline, save it to the logbook first and press "Use for my next contest".')) return;
+    var fresh = TIC.blankContest(''); S.cur = fresh; DRAFT = {}; save(); renderAll(); track('new-contest'); return;
+  }
+  if(t.id === 'btnSaveLog'){ saveLog(); return; }
+  if(t.id === 'btnCsv'){ if(!isPro()){ proGate('The season spreadsheet'); return; } if(!S.log.length){ say('Save a contest to the logbook first.'); return; } downloadFile('bbq-season-' + isoToday() + '.csv', TIC.logCsv(S.log), 'text/csv'); track('csv'); return; }
+  if(t.id === 'btnTeamUse'){ if(TEAM){ S.cur = TEAM; TEAM = null; DRAFT = {}; save(); renderAll(); $('teamBar').hidden = true; trackOnce('team-used'); started(); say('This timeline is now yours on this phone.'); } return; }
+  if(t.id === 'btnTeamKeep'){ TEAM = null; $('teamBar').hidden = true; clearHash(); return; }
+  if(t.hasAttribute('data-addstep')){
+    var m = meatById(t.getAttribute('data-addstep')); if(!m) return;
+    var s = {id:TIC.id('s'), label:'', before:''}; m.steps.push(s); edited(); save(); renderLanes(); track('step-added');
+    var f = document.querySelector('.srow[data-step="' + s.id + '"] [data-s=label]'); if(f) f.focus(); return;
+  }
+  if(t.hasAttribute('data-delstep')){
+    var sid = t.getAttribute('data-delstep'); c.meats.forEach(function(mm){ mm.steps = mm.steps.filter(function(x){ return x.id !== sid; }); });
+    edited(); afterEdit(); renderLanes(); return;
+  }
+  if(t.hasAttribute('data-delmeat')){
+    var mid = t.getAttribute('data-delmeat'), mm = meatById(mid);
+    if(!mm || !confirm('Remove ' + (mm.name || 'this category') + ' and its steps? To skip it for one contest, untick "Cooking this" instead.')) return;
+    c.meats = c.meats.filter(function(x){ return x.id !== mid; }); delete DRAFT[mid]; edited(); afterEdit(); renderLanes(); renderScores(); return;
+  }
+  if(t.id === 'btnAllDone'){ var dm0 = doneMap(), st0 = TIC.live(C(), TL ? TL.rows : compute().rows, nowMs(), dm0); if(st0.ok) st0.due.forEach(function(x){ dm0[x.r.step] = 1; }); save(); tick(); return; }
+  if(t.hasAttribute('data-done')){ doneMap()[t.getAttribute('data-done')] = 1; save(); tick(); return; }
+  if(t.hasAttribute('data-next')){
+    var e2 = null, nid = t.getAttribute('data-next'); S.log.forEach(function(x){ if(x.id === nid) e2 = x; });
+    if(!e2) return;
+    S.cur = TIC.nextFrom(e2.contest, '', ''); DRAFT = {}; save(); renderAll(); track('next-contest'); started();
+    say('Copied. Name the new contest, set its turn-in day, and move the times. Last time\'s notes are next to each meat.');
+    $('cName').focus(); window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
+  if(t.hasAttribute('data-dellog')){
+    var did = t.getAttribute('data-dellog'); if(!confirm('Delete this contest from your logbook?')) return;
+    S.log = S.log.filter(function(x){ return x.id !== did; }); save(); renderLog(); renderLanes(); return;
+  }
+});
+function saveLog(){
+  var c = C(), scores = {}, any = false;
+  c.meats.forEach(function(m){ if(!m.on) return; var v = TIC.cleanScore(DRAFT[m.id]); if(v){ scores[m.id] = v; any = true; } });
+  var note = $('sNote').value.trim().slice(0, 600);
+  var bad = c.meats.filter(function(m){ var d = DRAFT[m.id]; return m.on && d && ((d.score && !TIC.cleanScore({score:d.score}) ) || (d.place && !TIC.cleanScore({place:d.place}))); });
+  if(bad.length){ $('logMsg').innerHTML = '<span class="err">Check ' + esc(bad.map(function(m){ return m.name; }).join(', ')) + ': score is a number like 172.5714, place a whole number.</span>'; return; }
+  if(!any && !note){ $('logMsg').innerHTML = '<span class="err">Write at least one score, place or note first.</span>'; return; }
+  var existing = null; S.log.forEach(function(x){ if(x.contest.id === c.id) existing = x; });
+  if(!existing && !isPro() && S.log.length >= FREE_LOG){ $('logMsg').innerHTML = '<span class="err">Free keeps ' + FREE_LOG + ' contest in the logbook. Delete the old one, or get Pro to keep the season.</span>'; proGate('Keeping more than ' + FREE_LOG + ' contest'); return; }
+  var entry = {id:existing ? existing.id : TIC.id('l'), saved:Date.now(), contest:TIC.clone(c), scores:scores, note:note};
+  if(existing) S.log = S.log.map(function(x){ return x === existing ? entry : x; }); else S.log.push(entry);
+  save(); renderLog(); renderLanes();
+  $('logMsg').innerHTML = '<span style="color:var(--ok);font-weight:700">Saved' + (existing ? ' (updated this contest)' : '') + '. When you plan the next one, press "Use for my next contest" below.</span>';
+  used('log-saved');
+}
+
+/* ---------- team link on arrival ---------- */
+var TEAM = null;
+function clearHash(){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
+(function(){
+  var m = /^#t=([A-Za-z0-9_-]+)$/.exec(location.hash || ''); if(!m) return;
+  var c = TIC.unpack(m[1]); if(!c){ say('That team link is damaged. Ask for it again.'); return; }
+  TEAM = c; track('open-team');
+  var n = c.meats.filter(function(x){ return x.on; }).length;
+  $('teamMsg').innerHTML = '<b>Your team sent a timeline</b>' + (c.name ? ': ' + esc(c.name) : '') + (c.date ? ', ' + esc(dateText(c.date)) : '') + ' (' + n + ' meat' + (n === 1 ? '' : 's') + '). Use it on this phone? It replaces the timeline open here; your logbook stays.';
+  $('teamBar').hidden = false;
+  if(S.edits === 0 && !S.log.length){ S.cur = c; TEAM = null; $('teamBar').hidden = true; trackOnce('team-used'); say('Your team\'s timeline is open.'); }
+  clearHash();
+})();
+
+/* another tab saved: take it before anything here is handled */
+window.addEventListener('storage', function(e){
+  if(e.key === KEY){ var keep = S; S = load(); if(!S.cur) S = keep; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }
+  if(e.key === PROKEY || e.key === null){ PRO = lsGet(PROKEY, null) || {}; renderPro(); }
+});
+
+function renderAll(){ renderContest(); renderLanes(); renderBoard(); renderScores(); renderLog(); renderPro(); }
+renderAll();
+if(S.firstDay && S.firstDay !== isoToday() && S.edits > 0) trackOnce('return-visit');
+recheck();
+var scrolled = false; window.addEventListener('scroll', function(){ if(window.scrollY > 200) scrolled = true; }, {passive:true});
+try{ var seenPro = false, proT = 0; new IntersectionObserver(function(es){ es.forEach(function(x){
+  clearTimeout(proT);
+  if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; track('pro-view'); }, 2000);
+}); }, {threshold:0.4}).observe($('proSec')); }catch(e){}
+if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload":true}'); document.head.appendChild(gs); }
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(VIA_EV) track('via-' + VIA_EV);
+  if(UNSHARE) track('unshare-' + UNSHARE);
+  if(af) track('aff-' + af);
+  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only: every event once, as <event>.<selftest code>
+    ALL_EVENTS.forEach(function(n){ track(n); });
+  }
+})();
+/* ---------- paid pass-on links (11-30; the same block in 15 tools, only its last line differs) ---------- */
+(function(P, OWN, RE, HOME, PRICE){
+  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
+  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
+  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }
+  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }
+  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
+  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
+  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
+  else if(m){
+    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
+    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
+  }
+  if(src()) try{
+    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+  }catch(e){}
+  function swap(e){ try{
+    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
+    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
+    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
+    was = a.getAttribute('href'); a.href = r.url;
+    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);
+  }catch(err){} }
+  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
+})('tic', 'tic.vias', /^(tc[ac]-[a-z0-9]{4}|tcb\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
+window.TICP = {state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue:function(){ return QUEUE.slice(); },
+  setNow:function(ms){ TEST_NOW = ms; }, tick:function(){ tick(); }, events:ALL_EVENTS};   // for tests
+})();
+</script>
+</body>
+</html>
