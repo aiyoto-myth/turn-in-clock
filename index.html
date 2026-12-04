@@ -446,8 +446,10 @@ var TIC = (function(){
     var out = [];
     if(!gap) return out;
     for(var i = 0; i < rows.length; i++){
-      for(var j = i + 1; j < rows.length && rows[j].min - rows[i].min < gap; j++){
-        if(rows[j].meat !== rows[i].meat) out.push({a:rows[i], b:rows[j], apart:rows[j].min - rows[i].min});
+      for(var j = i + 1; j < rows.length; j++){
+        var apart = (rows[i].at && rows[j].at) ? Math.round((rows[j].at - rows[i].at) / 6e4) : rows[j].min - rows[i].min;   // real minutes (r3 B-new 4)
+        if(apart >= gap) break;
+        if(rows[j].meat !== rows[i].meat) out.push({a:rows[i], b:rows[j], apart:apart});
       }
     }
     return out;
@@ -710,6 +712,7 @@ function load(){
     out.firstDay = String(st.firstDay || '').slice(0, 10); out.usedDay = String(st.usedDay || '').slice(0, 10);
     out.fromTeam = !!st.fromTeam; out.curEdited = !!st.curEdited;
     out.fe = {}; if(st.fe && typeof st.fe === 'object') Object.keys(st.fe).slice(0, 60).forEach(function(k){ if(/^[a-z]{1,8}:[A-Za-z0-9]{1,24}$/.test(k)) out.fe[k] = 1; }); out.ft = !!st.ft; out.edits = Object.keys(out.fe).length;
+    if(!st.fe && +st.edits > 0){ out.fe = {'old:x': 1, 'old:y': 1, 'old:z': 1}; out.ft = true; out.edits = 3; }   // saved by the first build (r3 B-new 2)
   }
   if(!out.cur) out.cur = TIC.blankContest('');
   return out;
@@ -718,6 +721,10 @@ var UNSAVED = false, WARNED = false, PERSIST = false;
 function rawNow(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
 var RAW = rawNow();
 function save(){
+  var now = rawNow();
+  if(now !== null && now !== RAW && !UNSAVED){   // r3 B-new 1: another tab saved since we last read: take theirs, don't overwrite it
+    adopt(true); say('Your other tab changed this timeline, so it was reloaded here. Type that last change again.'); return;
+  }
   UNSAVED = !lsSet(KEY, S); RAW = rawNow();
   if(UNSAVED && !WARNED){ WARNED = true; say('This browser isn\'t saving (private window?). Print the sheet or copy the team link to keep it.'); }
   if(!PERSIST){ PERSIST = true; try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){} }
@@ -728,7 +735,7 @@ function typingHere(){ var a = document.activeElement; return !!a && document.vi
 function adopt(force){
   var raw = rawNow(); if(UNSAVED || raw === null || raw === RAW) return false;
   if(!force && typingHere()){ STALE = true; return false; }   // r2 #5: never redraw under someone's fingers; done when they leave the box
-  STALE = false; RAW = raw; var cid = S.cur && S.cur.id; S = load(); UNDO = null;
+  STALE = false; RAW = raw; var cid = S.cur && S.cur.id; S = load(); if(UNDO){ UNDO = null; $('toast').classList.remove('on'); }
   if(!S.cur || S.cur.id !== cid){ DRAFT = {}; DRAFT_ID = null; }   // same contest: scores being typed stay
   LIVE.sig = ''; HUSH = true; try{ var note = $('sNote').value; renderAll(); if(DRAFT_ID === S.cur.id) $('sNote').value = note; }finally{ HUSH = false; } return true;
 }
@@ -966,13 +973,17 @@ function buyClick(e, a, kind){
 /* ---------- use ---------- */
 function started(){
   trackOnce('tool-start');
-  if(PENDING_S && !SELFTEST && !ONCE['s-' + PENDING_S]){
+  if(!S.firstDay){ S.firstDay = isoToday(); save(); }
+}
+/* the pass-on link counts only when this browser really uses the timeline: 3+ timeline fields incl. a time, or it came from the team
+   and was printed / run / logged (r3 B-new 6: printing the untouched sample is not use) */
+function creditPass(){
+  if(PENDING_S && !SELFTEST && !ONCE['s-' + PENDING_S] && made()){
     ONCE['s-' + PENDING_S] = 1; track('via-' + PENDING_S + '-s');
     var sh = lsGet('tic.shared', []); if(!Array.isArray(sh)) sh = []; if(sh.indexOf(PENDING_S) < 0){ sh.push(PENDING_S); lsSet('tic.shared', sh.slice(-20)); }
     try{ localStorage.removeItem('tic.pendS'); }catch(e){}
     PENDING_S = '';
   }
-  if(!S.firstDay){ S.firstDay = isoToday(); save(); }
 }
 /* r2 #2: "made" = 3 different timeline fields changed (a turn-in, a step's time or name, a day, on/off, a step or category added or
    removed, the date), at least one of them a time. Keystrokes in one box count once; the contest name and settings don't count. */
@@ -986,12 +997,13 @@ function edited(field, isTime){
     if(S.edits >= 3 && S.ft) trackOnce('timeline-made');
   }
   if(S.fromTeam) trackOnce('team-used');
+  creditPass();
 }
 function made(){ return (S.edits >= 3 && !!S.ft) || S.fromTeam; }
 /* timeline-used = printed, sent to the team, ran the clock, exported or logged scores, on a timeline this browser tailored (3+ edits)
    or got from its team. team-used = a teammate did one of those or edited it (r1 #21: not on opening the link). */
 function used(what){
-  started();   // r2 #11: a teammate who only prints or runs the clock still credits the pass-on link
+  if(made()){ started(); creditPass(); }   // r2 #11: a teammate who prints or runs the clock credits the pass-on link; r3: the untouched sample doesn't
   if(ONCE_EVER[what]) trackOnce(what); else track(what);
   if(what !== 'team-link' && made()) trackOnce('timeline-used');   // r2 #2: copying a link is not use
   if(S.fromTeam) trackOnce('team-used');
@@ -1029,7 +1041,7 @@ function restore(file){
   var r = new FileReader();
   r.onload = function(){
     try{
-      var j = JSON.parse(r.result); if(!j || j.app !== 'turn-in-clock' || !j.data || j.data.v !== 1 || !TIC.sane(j.data.cur) || !Array.isArray(j.data.log)) throw new Error('not ours');   // r2 #12
+      var j = JSON.parse(r.result); if(!j || j.app !== 'turn-in-clock' || j.v !== 1 || !j.data || j.data.v !== 1 || !TIC.sane(j.data.cur) || !Array.isArray(j.data.log) || (j.data.log.length && !j.data.log.some(function(e){ return e && TIC.sane(e.contest); }))) throw new Error('not ours');   // r2 #12, r3 B-new 7
       if(!confirm('Replace what is on this device with the backup from ' + String(j.saved || '').slice(0, 10) + '?')) return;
       lsSet(KEY, j.data); S = load(); newContest(S.cur); S.curEdited = !!j.data.curEdited; save(); renderAll(); track('restore'); say('Backup restored.');
     }catch(e){ say('That file isn\'t a Turn-In Clock backup.'); }
@@ -1255,7 +1267,7 @@ function openTeamLink(){
   var c = TIC.unpack(m[1]); if(!c){ say('That team link is damaged or cut short. Ask for it again (email works better than text for long ones).'); return; }
   track('open-team');
   if(S.cur && S.cur.id === c.id && !S.curEdited && !logEntry(c.id)){ newContest(c); S.fromTeam = true; save(); renderAll(); clearHash(); say('Opened your team\'s timeline.'); return; }
-  if(S.edits === 0 && !S.log.length){ newContest(c); S.fromTeam = true; save(); renderAll(); clearHash(); say('Your team\'s timeline is open and saved on this phone.'); return; }   // r1 #2: saved
+  if(S.edits === 0 && !S.curEdited && !S.log.length){ newContest(c); S.fromTeam = true; save(); renderAll(); clearHash(); say('Your team\'s timeline is open and saved on this phone.'); return; }   // r1 #2: saved
   TEAM = c;
   var n = c.meats.filter(function(x){ return x.on; }).length;
   $('teamMsg').innerHTML = '<b>Your team sent a timeline</b>' + (c.name ? ': ' + esc(c.name) : '') + (c.date ? ', ' + esc(dateText(c.date)) : '') + ' (' + n + ' meat' + (n === 1 ? '' : 's') + '). Use it on this phone? It replaces the timeline open here (you can undo); your logbook stays.';
