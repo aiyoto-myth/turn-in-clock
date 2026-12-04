@@ -897,7 +897,7 @@ function renderPro(){
 }
 function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
-var BOUGHT = /[?&]bought=1/.test(location.search);
+var BOUGHT = /[?&](bought=1|checkout_status=success)(&|$)/.test(location.search);   // 12-04 live test: Whop returns ?receipt_id=…&checkout_status=success instead of our ?bought=1
 var unlocking = false;
 function unlock(){
   var v = $('proKey').value.trim(), msg = $('proMsg');
@@ -1259,9 +1259,9 @@ if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true
   if(VIA_EV) track('via-' + VIA_EV);
   if(UNSHARE) track('unshare-' + UNSHARE);
   if(af) track('aff-' + af);
-  if(q.get('bought') === '1'){
+  if(BOUGHT){
     track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400);
-    try{ q.delete('bought'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){}   // a reload doesn't count again (r1 #21)
+    try{ ['bought', 'receipt_id', 'payment_id', 'checkout_status', 'status', 'state_id'].forEach(function(k){ q.delete(k); }); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){}   // a reload doesn't count again (r1 #21)
   }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only: every event once, as <event>.<selftest code>
     ALL_EVENTS.forEach(function(n){ track(n); });
