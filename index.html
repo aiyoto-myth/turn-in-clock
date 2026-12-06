@@ -695,6 +695,31 @@ function trackOnce(name){
   track(name);
 }
 
+/* ---------- unified funnel events (12-06, marketing/FUNNEL_STANDARD.md; added on top, the events above are unchanged) ----------
+   u-start / u-result / u-export / u-wall / u-return / u-size-<tier>, each at most once per tab, each also sent as <event>.mail (this tab came
+   in on a letter's ?via= code, pass-on codes too, team links carrying one too) or <event>.web. Self-tests send only <event>.selftest*, like track().
+   Here: u-size counts the contests this browser has (logbook entries + the timeline being edited if it isn't logged yet), the thing the free
+   line (FREE_LOG) counts; u-result = the timeline-made threshold (3+ timeline fields changed, one a time). The untouched starter day never counts. */
+var U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'], U_DONE = {};
+var U_EV = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return'].concat(U_TIERS.map(function(t){ return 'u-size-' + t; }));
+function uTrack(name){
+  if(HUSH || U_DONE[name]) return; U_DONE[name] = 1;
+  try{
+    if(SELFTEST){ track(name); return; }
+    track(name); track(name + '.' + (/^(tc[acb]|tcshare|tcbshare)$/.test(SRC) ? 'mail' : 'web'));
+  }catch(e){}
+}
+function uTier(n){ return n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1; }
+function uSize(n){   // every tier from the last one sent in this browser up to this one, once each (so u-size-X counts browsers that ever reached X)
+  var t = uTier(n), had = lsGet('tic.u.size', -1); if(typeof had !== 'number') had = -1;
+  for(var i = had + 1; i <= t; i++) uTrack('u-size-' + U_TIERS[i]);
+  if(t > had && !HUSH) lsSet('tic.u.size', t);
+}
+function uCount(){ return S.log.length + (S.curEdited && S.cur && !logEntry(S.cur.id) ? 1 : 0); }
+function uMade(){ return S.edits >= 3 && !!S.ft; }   // a timeline they tailored (same bar as timeline-made)
+function uOwn(){ uTrack('u-start'); if(!lsGet('tic.u.day', '')) lsSet('tic.u.day', isoToday()); var n = uCount(); if(n) uSize(n); }
+function uExport(){ if(uMade() || S.log.length) uTrack('u-export'); }
+
 /* ---------- state ---------- */
 function isoToday(){ var d = new Date(nowMs()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var S = load();
@@ -917,7 +942,7 @@ function renderPro(){
   }
   ['btnIcs', 'btnCsv'].forEach(function(id){ $(id).classList.toggle('pro', !isPro()); });
 }
-function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function proGate(why){ track('pro-limit'); uTrack('u-wall'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
 var BOUGHT = /[?&](bought=1|checkout_status=success)(&|$)/.test(location.search);   // 12-04 live test: Whop returns ?receipt_id=…&checkout_status=success instead of our ?bought=1
 var unlocking = false;
@@ -996,6 +1021,7 @@ function edited(field, isTime){
     S.edits = Object.keys(S.fe).length;
     if(S.edits >= 3 && S.ft) trackOnce('timeline-made');
   }
+  uOwn(); if(uMade()) uTrack('u-result');   // 12-06 unified funnel
   if(S.fromTeam) trackOnce('team-used');
   creditPass();
 }
@@ -1005,6 +1031,7 @@ function made(){ return (S.edits >= 3 && !!S.ft) || S.fromTeam; }
 function used(what){
   if(made()){ started(); creditPass(); }   // r2 #11: a teammate who prints or runs the clock credits the pass-on link; r3: the untouched sample doesn't
   if(ONCE_EVER[what]) trackOnce(what); else track(what);
+  if(what === 'print' || what === 'ics' || what === 'team-link') uExport();   // 12-06 unified funnel
   if(what !== 'team-link' && made()) trackOnce('timeline-used');   // r2 #2: copying a link is not use
   if(S.fromTeam) trackOnce('team-used');
   if(S.usedDay !== isoToday()){ S.usedDay = isoToday(); save(); }
@@ -1043,7 +1070,7 @@ function restore(file){
     try{
       var j = JSON.parse(r.result); if(!j || j.app !== 'turn-in-clock' || j.v !== 1 || !j.data || j.data.v !== 1 || !TIC.sane(j.data.cur) || !Array.isArray(j.data.log) || (j.data.log.length && !j.data.log.some(function(e){ return e && TIC.sane(e.contest); }))) throw new Error('not ours');   // r2 #12, r3 B-new 7
       if(!confirm('Replace what is on this device with the backup from ' + String(j.saved || '').slice(0, 10) + '?')) return;
-      lsSet(KEY, j.data); S = load(); newContest(S.cur); S.curEdited = !!j.data.curEdited; save(); renderAll(); track('restore'); say('Backup restored.');
+      lsSet(KEY, j.data); S = load(); newContest(S.cur); S.curEdited = !!j.data.curEdited; save(); renderAll(); track('restore'); if(S.edits > 0 || S.log.length) uOwn(); say('Backup restored.');
     }catch(e){ say('That file isn\'t a Turn-In Clock backup.'); }
   };
   r.readAsText(file);
@@ -1207,7 +1234,7 @@ document.addEventListener('click', function(e){
     newContest(TIC.blankContest('')); save(); renderAll(); track('new-contest'); return;
   }
   if(t.id === 'btnSaveLog'){ saveLog(); return; }
-  if(t.id === 'btnCsv'){ if(!isPro()){ proGate('The season spreadsheet'); return; } if(!S.log.length){ say('Save a contest to the logbook first.'); return; } downloadFile('bbq-season-' + isoToday() + '.csv', TIC.logCsv(S.log), 'text/csv'); track('csv'); return; }
+  if(t.id === 'btnCsv'){ if(!isPro()){ proGate('The season spreadsheet'); return; } if(!S.log.length){ say('Save a contest to the logbook first.'); return; } downloadFile('bbq-season-' + isoToday() + '.csv', TIC.logCsv(S.log), 'text/csv'); track('csv'); uExport(); return; }
   if(t.id === 'btnTeamUse'){ if(TEAM){ var prev = S.cur; newContest(TEAM); S.fromTeam = true; TEAM = null; save(); renderAll(); $('teamBar').hidden = true; clearHash(); say('This timeline is now yours on this phone.', function(){ newContest(prev); save(); renderAll(); }); } return; }
   if(t.id === 'btnTeamKeep'){ TEAM = null; $('teamBar').hidden = true; clearHash(); return; }
   if(t.hasAttribute('data-addstep')){
@@ -1256,7 +1283,7 @@ function saveLog(){
   if(existing) S.log = S.log.map(function(x){ return x === existing ? entry : x; }); else S.log.push(entry);
   S.curEdited = false; save(); renderLog(); renderLanes();
   $('logMsg').innerHTML = '<span style="color:var(--ok);font-weight:700">Saved' + (existing ? ' (updated this contest)' : '') + '. When you plan the next one, press "Use for my next contest" below.</span>';
-  used('log-saved');
+  used('log-saved'); uOwn();
 }
 
 /* ---------- team link on arrival ---------- */
@@ -1285,6 +1312,9 @@ function renderAll(){ renderContest(); renderLanes(); renderBoard(); renderScore
 renderAll();
 openTeamLink();
 if(S.firstDay && S.firstDay !== isoToday() && S.edits > 0) trackOnce('return-visit');
+/* 12-06 unified funnel: a browser that already holds their own timeline or logbook from an earlier day is a return (data from before these
+   events: its first day is S.firstDay) */
+try{ if(S.edits > 0 || S.log.length){ if(uCount()) uSize(uCount()); var uD = lsGet('tic.u.day', ''); if(!uD){ uD = S.firstDay || '0000-before-1206'; lsSet('tic.u.day', uD); } if(uD < isoToday()) uTrack('u-return'); } }catch(e){}
 $('restoreFile').addEventListener('change', function(){ if(this.files && this.files[0]) restore(this.files[0]); this.value = ''; });
 /* in-app browsers (Facebook, Instagram, Messenger) keep their own storage and often clear it (r1 #18) */
 if(/FBAN|FBAV|Instagram|FB_IAB|Messenger/i.test(navigator.userAgent || '')) $('inApp').hidden = false;
@@ -1308,6 +1338,7 @@ if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true
   }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only: every event once, as <event>.<selftest code>
     ALL_EVENTS.forEach(function(n){ track(n); });
+    U_EV.forEach(function(n){ uTrack(n); });   // 12-06 unified funnel
   }
 })();
 /* ---------- paid pass-on links (11-30; the same block in 15 tools, only its last line differs) ---------- */
@@ -1337,7 +1368,8 @@ if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true
   }catch(err){} }
   ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
 })('tic', 'tic.vias', /^(tc[ac]-[a-z0-9]{4}|tcb\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
-window.TICP = {state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue:function(){ return QUEUE.slice(); },
+window.TICP = {state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue:function(){ return QUEUE.filter(function(n){ return n.indexOf('u-') !== 0; }); }, uqueue:function(){ return QUEUE.filter(function(n){ return n.indexOf('u-') === 0; }); },   // 12-06: queue() = the original events, uqueue() = the unified u-* ones (tests/test_funnel_u.py)
+ 
   setNow:function(ms){ TEST_NOW = ms; }, tick:function(){ tick(); }, events:ALL_EVENTS};   // for tests
 })();
 </script>
