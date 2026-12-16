@@ -123,7 +123,7 @@ textarea{min-height:64px;resize:vertical}
 #proSec .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
 #proSec ul{padding-left:20px;margin:8px 0 12px}
 #proSec li{margin:4px 0}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.plans{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
 .plan{background:var(--char2);border:1.5px solid var(--coal);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .plan .price{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:46px;font-weight:900;color:#ff8a3d;line-height:1}
 .plan .btn{width:100%}
@@ -275,10 +275,9 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
       </div>
       <div id="proBuy">
         <div class="plans">
-          <div class="plan"><span class="price" id="priceOnce">$19</span><span>once, yours for good</span><a class="btn" id="buyLink" href="#" target="_top">Get Pro for $19</a></div>
-          <div class="plan"><span class="price" id="priceYear">$9</span><span>a year, cancel any time</span><a class="btn ghost" id="buyYear" href="#" target="_top" style="background:#fbf2e4">Get Pro for $9/yr</a></div>
+          <div class="plan"><span><b>First month free</b>, then</span><span class="price" id="priceMonth">$3</span><span>a month. Cancel any time.</span><a class="btn" id="buyLink" href="#" target="_top">Try Pro free for a month</a></div>
         </div>
-        <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt.</p>
+        <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt. Cancel on Whop before the free month is up and you pay nothing.</p>
         <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
         <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="background:#fbf2e4">Unlock Pro</button></div>
         <p id="proMsg" aria-live="polite"></p>
@@ -589,11 +588,11 @@ var $ = function(id){ return document.getElementById(id); };
 var SITE = 'https://samsbench.com/turn-in-clock/';
 var APP_KEY = 'turn-in-clock';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_RMtuSTQWwM8Ho5q/';    // $19 one-time, returns to SITE?bought=1#proSec
-var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_r675VEOWa28Mx';     // same price; used with ?a=<affiliate>
-var CHECKOUT_YEAR = 'https://whop.com/checkout/ch_RSy567yemtcamFK/';    // $9 a year, returns to SITE?bought=1#proSec
-var CHECKOUT_YEAR_PLAN = 'https://whop.com/checkout/plan_fW5Y1gskLwtzm';
-var PRICE = '$19', PRICE_YEAR = '$9';
+/* 12-17 (user 12-16): Pro is first month free, then $3 a month, the only thing for sale. The old $19 one-time and $9/year
+   plans are no longer sold here (ids in STATUS.md); their buyers stay Pro (the checker still says valid). */
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_ra0yp5OQKNjjQvt/';    // $3/month, first month free; returns to SITE?bought=1
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_6TokH854FDUPo';     // same plan; used with ?a=<affiliate>
+var PRICE = '$3';
 /* gift codes are checked by app-bizz-api (11-25 attack fix #6); build.py writes their fingerprints to gift_hashes.json */
 var GIFT_OK = {};
 function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
@@ -662,7 +661,7 @@ function shareLink(){ var p = passCode(); return SITE + '?via=' + (p || 'share')
 var FUNNEL_EV = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'print':1, 'team-link':1, 'live-start':1, 'alarm-rang':1, 'log-saved':1, 'next-contest':1,
   'open-team':1, 'team-used':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1, 'return-visit':1};
 var ALL_EVENTS = ['tool-start','timeline-made','timeline-used','print','team-link','live-start','alarm-rang','ics','log-saved','next-contest','csv','open-team','team-used',
-  'meat-added','step-added','new-contest','sound-test','return-visit','backup','restore','pro-view','pro-limit','buy-click','buy-once','buy-year','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
+  'meat-added','step-added','new-contest','sound-test','return-visit','backup','restore','pro-view','pro-limit','buy-click','buy-month','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
 /* r1 #21: these count once per browser, not once per page load (kept in localStorage tic.once) */
 var ONCE_EVER = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'team-used':1, 'live-start':1, 'alarm-rang':1, 'log-saved':1, 'next-contest':1, 'return-visit':1, 'pro-view':1, 'share-copy':1, 'team-link':1, 'print':1, 'ics':1};
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
@@ -930,9 +929,8 @@ function affCode(){
 }
 function renderPro(){
   var a = affCode();
-  $('buyLink').href = a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME; $('buyLink').textContent = 'Get Pro for ' + PRICE;
-  $('buyYear').href = a ? CHECKOUT_YEAR_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_YEAR; $('buyYear').textContent = 'Get Pro for ' + PRICE_YEAR + '/yr';
-  $('priceOnce').textContent = PRICE; $('priceYear').textContent = PRICE_YEAR; $('freeN').textContent = FREE_LOG;
+  $('buyLink').href = a ? CHECKOUT_PLAN + '?a=' + encodeURIComponent(a) : CHECKOUT_HOME;
+  $('priceMonth').textContent = PRICE; $('freeN').textContent = FREE_LOG;
   if(isPro()){
     $('proBuy').hidden = true;
     $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another phone, enter the same email or code there.</p>';
@@ -942,7 +940,7 @@ function renderPro(){
   }
   ['btnIcs', 'btnCsv'].forEach(function(id){ $(id).classList.toggle('pro', !isPro()); });
 }
-function proGate(why){ track('pro-limit'); uTrack('u-wall'); say(why + ' is part of Pro (' + PRICE + ' once or ' + PRICE_YEAR + ' a year).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function proGate(why){ track('pro-limit'); uTrack('u-wall'); say(why + ' is part of Pro (first month free, then ' + PRICE + ' a month).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
 var BOUGHT = /[?&](bought=1|checkout_status=success)(&|$)/.test(location.search);   // 12-04 live test: Whop returns ?receipt_id=…&checkout_status=success instead of our ?bought=1
 var unlocking = false;
@@ -970,14 +968,16 @@ function unlock(){
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
-/* yearly buyers: the email is asked again once a month; only the checker's own "not valid" turns Pro off (no network = keep it) */
+/* 12-17: Pro is monthly, so an email unlock is asked again once a week (was once a month for the old yearly plan); only the checker's
+   own "not valid" (cancelled or lapsed) turns Pro off, no network = keep it. Old one-time and yearly buyers still come back valid.
+   Gift codes are not re-checked. */
 function recheck(){
-  if(!PRO.email || (PRO.t && nowMs() - PRO.t < 30 * 864e5)) return;
+  if(!PRO.email || (PRO.t && nowMs() - PRO.t < 7 * 864e5)) return;
   fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app:APP_KEY, email:PRO.email})})
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if(!j || !j.ok) return;
       if(j.valid){ PRO.t = Date.now(); lsSet(PROKEY, PRO); }
-      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); $('proMsg').innerHTML = '<span class="err">Your Pro year has ended. Renew below; your logbook is still here.</span>'; }
+      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); $('proMsg').innerHTML = '<span class="err">Your Pro plan has ended. Start it again below; your logbook is still here.</span>'; }
     }).catch(function(){});
 }
 /* The checkout is on another site: hand buy-click straight to count.js (not the queue) and go within about a second. */
@@ -993,7 +993,7 @@ function buyClick(e, a, kind){
   setTimeout(function(){ location.href = url; }, gc ? names.length * 450 : 150);
   setTimeout(function(){ buying = false; }, 3000);
 }
-['buyLink', 'buyYear'].forEach(function(id){ $(id).addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track('buy-' + (id === 'buyYear' ? 'year' : 'once')); } }); });
+$('buyLink').addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track('buy-month'); } });
 
 /* ---------- use ---------- */
 function started(){
@@ -1209,8 +1209,7 @@ document.addEventListener('change', function(e){
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('button,a') : null; if(!t) return;
   var c = C();
-  if(t.id === 'buyLink'){ buyClick(e, t, 'once'); return; }
-  if(t.id === 'buyYear'){ buyClick(e, t, 'year'); return; }
+  if(t.id === 'buyLink'){ buyClick(e, t, 'month'); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
   if(t.id === 'btnLive' || t.id === 'btnLive2'){ startLive(); return; }
   if(t.id === 'btnUndo'){ var u = UNDO; UNDO = null; $('toast').classList.remove('on'); if(u) u(); return; }
