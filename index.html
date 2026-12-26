@@ -619,7 +619,6 @@ var PRICE = '$3';
 /* gift codes are checked by app-bizz-api (11-25 attack fix #6); build.py writes their fingerprints to gift_hashes.json */
 var GIFT_OK = {};
 function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
-var GIFT_LEGACY = [];   // build.py leaves this empty
 var KEY = 'tic.v1', PROKEY = 'tic.pro', FREE_LOG = 1;
 var TEST_NOW = 0;   // tests only (TICP.setNow)
 function nowMs(){ return TEST_NOW || Date.now(); }
@@ -690,12 +689,13 @@ var ONCE_EVER = {'tool-start':1, 'timeline-made':1, 'timeline-used':1, 'team-use
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;   // self-tests send only "<event>.selftest*" (marketing/TESTS.md)
 var SKIP = false; try{ SKIP = localStorage.getItem('skipgc') === 't'; }catch(e){}
+function qPush(n){ if(QUEUE.length < 200) QUEUE.push(n); }
 function track(name){
   if(SKIP) return;
   try{
-    if(SELFTEST){ if(name !== 'via-' + SRC || STICKY_TEST) name = name + '.' + SRC; QUEUE.push(name); drain(); return; }   // r2 #1: only the self-test's own landing goes unsuffixed
-    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
-    QUEUE.push(name); drain();
+    if(SELFTEST){ if(name !== 'via-' + SRC || STICKY_TEST) name = name + '.' + SRC; qPush(name); drain(); return; }   // r2 #1: only the self-test's own landing goes unsuffixed
+    if(SRC && FUNNEL_EV[name]) qPush(name + '.' + SRC);
+    qPush(name); drain();
   }catch(e){}
 }
 /* One hit every 700 ms; the first waits 1.5 s after count.js loads (GoatCounter takes ~4/s per IP+UA and drops the rest).
@@ -971,29 +971,30 @@ function proGate(why){ track('pro-limit'); uTrack('u-wall'); say(why + ' is part
 function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
 var BOUGHT = /[?&](bought=1|checkout_status=success)(&|$)/.test(location.search);   // 12-04 live test: Whop returns ?receipt_id=…&checkout_status=success instead of our ?bought=1
 var unlocking = false;
+function setUnlockBusy(b){ unlocking = b; var btn = $('btnUnlock'); if(btn) btn.disabled = b; }
 function unlock(){
   var v = $('proKey').value.trim(), msg = $('proMsg');
   if(unlocking) return;
   if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
   if(v.indexOf('@') < 0){
     if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
-    unlocking = true; msg.textContent = 'Checking…';
+    setUnlockBusy(true); msg.textContent = 'Checking…';
     sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return [hx, ok]; }); }).then(function(x){
-      unlocking = false;
+      setUnlockBusy(false);
       if(x[1]){ PRO = {gift:x[0].slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + x[0].slice(0, 8)); msg.textContent = ''; renderPro(); say('Pro unlocked. Enjoy!'); }
       else msg.innerHTML = '<span class="err">That code didn\'t match. Check the email it came in, or use the email you paid with.</span>';
-    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    }, function(){ setUnlockBusy(false); msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
     return;
   }
-  unlocking = true; msg.textContent = 'Checking…';
+  setUnlockBusy(true); msg.textContent = 'Checking…';
   fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app:APP_KEY, email:v})})
     .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(j){
-      unlocking = false;
+      setUnlockBusy(false);
       if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase(), t:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
       else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
-    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+    }).catch(function(){ setUnlockBusy(false); msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
 /* 12-17: Pro is monthly, so an email unlock is asked again once a week (was once a month for the old yearly plan); only the checker's
    own "not valid" (cancelled or lapsed) turns Pro off, no network = keep it. Old one-time and yearly buyers still come back valid.
@@ -1056,9 +1057,9 @@ function used(what){
 }
 function afterEdit(){ save(); renderBoard(); }
 
-function printSheet(){
+function buildPrintArea(){
   var c = C(), tl = compute();
-  if(!tl.rows.length){ say('Nothing to print yet: turn on a meat and give it a turn-in time.'); return; }
+  if(!tl.rows.length) return false;
   var curDay = null, body = '';
   tl.rows.forEach(function(r){
     var d = TIC.dayLabel(c.date, r.min);
@@ -1068,14 +1069,20 @@ function printSheet(){
   $('printArea').innerHTML = '<h1>' + esc(c.name || 'Contest timeline') + '</h1><p class="sub">' + esc(dateText(c.date) || 'Turn-in day') + ' · Turn-ins: '
     + c.meats.filter(function(m){ return m.on && TIC.turnMin(m) !== null; }).map(function(m){ return esc(m.name) + ' ' + (m.day === -1 ? TIC.dayLabel(c.date, -1) + ' ' : '') + TIC.clock12(TIC.parseClock(m.turn)); }).join(', ') + '</p>'
     + '<table><thead><tr><th scope="col"><span class="sr-only">Done</span></th><th scope="col">Time</th><th scope="col">Step</th><th scope="col">Before turn-in</th></tr></thead><tbody>' + body + '</tbody></table><p class="foot">Made with Turn-In Clock · samsbench.com/turn-in-clock</p>';
+  return true;
+}
+function printSheet(){
+  if(!buildPrintArea()){ say('Nothing to print yet: turn on a meat and give it a turn-in time.'); return; }
   used('print');
   setTimeout(function(){ window.print(); }, 50);
 }
+window.addEventListener('beforeprint', function(){ if(!$('printArea').innerHTML) buildPrintArea(); });
+window.addEventListener('afterprint', function(){ $('printArea').innerHTML = ''; });
 function teamLink(){
   var p = passCode();
   return SITE + (p ? '?via=' + p : '') + '#t=' + TIC.pack(C());
 }
-function newContest(c){ S.cur = c; S.curEdited = false; S.fromTeam = false; DRAFT = {}; DRAFT_ID = null; var lm = $('logMsg'); if(lm) lm.textContent = ''; }
+function newContest(c){ S.cur = c; S.curEdited = false; S.fromTeam = false; DRAFT = {}; DRAFT_ID = null; DIRTY_LANES = {}; LIVE.sig = ''; var lm = $('logMsg'); if(lm) lm.textContent = ''; }
 function unlogged(){ return S.curEdited && !logEntry(C().id); }
 /* free backup (r1 #6): iPhone Safari clears a site's storage after 7 days without a visit */
 function backup(){
@@ -1094,8 +1101,9 @@ function restore(file){
   r.readAsText(file);
 }
 function downloadFile(name, text, type){
-  var blob = new Blob([text], {type:type}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  var blob = new Blob([text], {type:type}), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.hidden = true; a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
 }
 function slug(s){ return (String(s || 'contest').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contest').slice(0, 40); }
 function doIcs(){
@@ -1117,12 +1125,13 @@ function beep(times){
     var A = window.AudioContext || window.webkitAudioContext; if(!A) return;
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iOS 16.4+: play even with the silent switch on
     var ctx = LIVE.actx || (LIVE.actx = new A()); if(ctx.state !== 'running') ctx.resume();
-    for(var i = 0; i < times; i++){
-      var o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + i * 0.32;
-      o.type = 'square'; o.frequency.value = i % 2 ? 880 : 1175; o.connect(g); g.connect(ctx.destination);
+    for(var i = 0; i < times; i++) (function(idx){
+      var o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + idx * 0.32;
+      o.type = 'square'; o.frequency.value = idx % 2 ? 880 : 1175; o.connect(g); g.connect(ctx.destination);
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.onended = function(){ o.onended = null; try{ o.disconnect(); g.disconnect(); }catch(e){} };
       o.start(t0); o.stop(t0 + 0.28);
-    }
+    })(i);
   }catch(e){}
 }
 function ring(a){
@@ -1134,7 +1143,12 @@ function ring(a){
   if(big && !a.r.isTurn) trackOnce('alarm-rang');
 }
 function keepAwake(){
-  try{ if(navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function(w){ LIVE.wake = w; renderLiveWarn(); w.addEventListener('release', function(){ LIVE.wake = null; renderLiveWarn(); }); }, function(){ LIVE.wake = null; renderLiveWarn(); }); }catch(e){}
+  try{ if(navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function(w){
+    if(!LIVE.on){ try{ w.release(); }catch(e){} return; }
+    if(LIVE.wake && LIVE.wake !== w){ try{ LIVE.wake.release(); }catch(e){} }
+    LIVE.wake = w; renderLiveWarn();
+    w.addEventListener('release', function(){ if(LIVE.wake === w){ LIVE.wake = null; renderLiveWarn(); } }, {once:true});
+  }, function(){ LIVE.wake = null; renderLiveWarn(); }); }catch(e){}
 }
 function renderLiveWarn(){
   var d = C().date, t = LIVE.wake ? 'Screen stays on while this is open. ' : 'This phone may turn the screen off: set auto-lock to never while cooking. ';
@@ -1155,7 +1169,8 @@ function startLive(opener){
   used('live-start');
   $('btnLiveClose').focus();
 }
-function stopLive(){ LIVE.on = false; clearInterval(LIVE.timer); $('liveView').hidden = true; document.body.style.overflow = ''; try{ if(LIVE.wake) LIVE.wake.release(); }catch(e){} LIVE.wake = null; }
+function stopLive(){ LIVE.on = false; clearInterval(LIVE.timer); LIVE.timer = 0; $('liveView').hidden = true; document.body.style.overflow = ''; try{ if(LIVE.wake) LIVE.wake.release(); }catch(e){} LIVE.wake = null; try{ if(LIVE.actx){ LIVE.actx.close(); LIVE.actx = null; } }catch(e){} }
+window.addEventListener('pagehide', function(){ if(LIVE.on) stopLive(); });
 function cd(ms){ var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + x).slice(-2); }
 function tick(){
   if(!LIVE.on) return;
@@ -1267,6 +1282,7 @@ document.addEventListener('click', function(e){
   }
   if(t.id === 'btnShare'){ var L2 = shareLink(); copyText(L2).then(function(ok){ say(ok ? 'Link copied. Paste it into a text, email or group post.' : 'Couldn\'t copy. The link is ' + L2); }); trackOnce('share-copy'); return; }
   if(t.id === 'btnAddMeat'){
+    if(c.meats.length >= 12){ say('12 categories is the most per contest.'); return; }
     c.meats.push({id:TIC.id('m'), key:'', name:'Ancillary', turn:'', day:0, on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'2:00'}, {id:TIC.id('s'), label:'Box it', before:'0:15'}]});
     edited('addm:' + c.meats[c.meats.length - 1].id); afterEdit(); renderLanes(); renderScores(); track('meat-added');
     var ins = document.querySelectorAll('.lane input.mname'); if(ins.length){ ins[ins.length - 1].focus(); ins[ins.length - 1].select(); }
@@ -1282,6 +1298,7 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnTeamKeep'){ TEAM = null; $('teamBar').hidden = true; clearHash(); return; }
   if(t.hasAttribute('data-addstep')){
     var m = meatById(t.getAttribute('data-addstep')); if(!m) return;
+    if(m.steps.length >= 40){ say('40 steps is the most per category.'); return; }
     var s = {id:TIC.id('s'), label:'', before:''}; m.steps.push(s); edited('adds:' + s.id); save(); renderLanes(); track('step-added');
     var f = document.querySelector('.srow[data-step="' + s.id + '"] [data-s=label]'); if(f) f.focus(); return;
   }
@@ -1295,7 +1312,7 @@ document.addEventListener('click', function(e){
   if(t.hasAttribute('data-delmeat')){
     var mid = t.getAttribute('data-delmeat'), mm = meatById(mid);
     if(!mm || !confirm('Remove ' + (mm.name || 'this category') + ' and its steps? To skip it for one contest, untick "Cooking this" instead.')) return;
-    c.meats = c.meats.filter(function(x){ return x.id !== mid; }); delete DRAFT[mid]; edited('delm:' + mid); afterEdit(); renderLanes(); renderScores(); return;
+    c.meats = c.meats.filter(function(x){ return x.id !== mid; }); delete DRAFT[mid]; delete DIRTY_LANES[mid]; edited('delm:' + mid); afterEdit(); renderLanes(); renderScores(); return;
   }
   if(t.id === 'btnAllDone'){ var dm0 = doneMap(), st0 = TIC.live(C(), TL ? TL.rows : compute().rows, nowMs(), dm0); if(st0.ok) st0.due.forEach(function(x){ dm0[x.r.step] = 1; }); save(); tick(); return; }
   if(t.hasAttribute('data-done')){ doneMap()[t.getAttribute('data-done')] = 1; save(); tick(); return; }
@@ -1367,11 +1384,14 @@ $('restoreFile').addEventListener('change', function(){ if(this.files && this.fi
 if(/FBAN|FBAV|Instagram|FB_IAB|Messenger/i.test(navigator.userAgent || '')) $('inApp').hidden = false;
 try{ if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
 recheck();
-var scrolled = false; window.addEventListener('scroll', function(){ if(window.scrollY > 200) scrolled = true; }, {passive:true});
-try{ var seenPro = false, proT = 0; new IntersectionObserver(function(es){ es.forEach(function(x){
+var scrolled = false;
+function onScroll(){ if(window.scrollY > 200){ scrolled = true; window.removeEventListener('scroll', onScroll); } }
+window.addEventListener('scroll', onScroll, {passive:true});
+try{ var seenPro = false, proT = 0, proIo = null; if(!isPro()){ proIo = new IntersectionObserver(function(es){ es.forEach(function(x){
   clearTimeout(proT);
-  if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; trackOnce('pro-view'); }, 2000);
-}); }, {threshold:0.4}).observe($('proSec')); }catch(e){}
+  if(seenPro || isPro()){ if(proIo){ proIo.disconnect(); proIo = null; } return; }
+  if(x.isIntersecting) proT = setTimeout(function(){ if(!scrolled || seenPro || isPro()) return; seenPro = true; trackOnce('pro-view'); if(proIo){ proIo.disconnect(); proIo = null; } }, 2000);
+}); }, {threshold:0.4}); proIo.observe($('proSec')); } }catch(e){}
 if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload":true}'); gs.onload = function(){ GC_WAIT = 0; drain(); }; document.head.appendChild(gs); }
 (function(){
   var q = new URLSearchParams(location.search);
@@ -1403,8 +1423,8 @@ if(GC_CODE && !SKIP){ var gs = document.createElement('script'); gs.async = true
     try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
   }
   if(src()) try{
-    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
-    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+    var ac = new AbortController(), abt = setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ clearTimeout(abt); table = j; }).catch(function(){ clearTimeout(abt); });
   }catch(e){}
   function swap(e){ try{
     var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
