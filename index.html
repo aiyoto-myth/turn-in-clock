@@ -91,6 +91,7 @@ textarea{min-height:64px;resize:vertical}
 .quick .btn.ghost{background:transparent;color:#fbf2e4;border-color:#bfb2a2}
 .quick .btn.ghost:hover{background:var(--char2);color:#fff;border-color:#fbf2e4}
 .lane .turnrow select{width:auto;min-height:40px;padding:6px 8px}
+.lane .turnrow.bad input[type=time]{border-color:var(--warn);background:var(--warnBg)}
 .srow.bad input.bf{border-color:var(--warn);background:var(--warnBg)}
 .addStep{margin:8px 10px 12px}
 .sheetWrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:12px}
@@ -109,7 +110,9 @@ textarea{min-height:64px;resize:vertical}
 .board li.turn{background:var(--ember);margin:4px 0}
 .board li.turn .t,.board li.turn .w{font-weight:700;color:#fff}
 .board li .clash{display:block;font-size:14px;font-weight:700;color:#ffd0b5}
+.board li.turn .clash{color:#fff}
 .board li.isclash{box-shadow:inset 5px 0 0 #ffb27a}
+.board li.turn.isclash{box-shadow:inset 5px 0 0 #fff}
 .board .empty{padding:18px 16px}
 .board .summary{padding:10px 16px;background:var(--char2);border-bottom:1px solid var(--coal);font-size:15px;color:#e9dccb;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .board .summary b{color:#fff}
@@ -144,7 +147,7 @@ textarea{min-height:64px;resize:vertical}
 .err{color:var(--warn);font-weight:700}
 #proSec .err{color:#ffb4a0}
 footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);padding-top:14px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);font-size:16px;z-index:60;display:none;align-items:center}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border:1.5px solid #ff8a3d;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);font-size:16px;z-index:60;display:none;align-items:center}
 #toast.on{display:flex}
 #teamBar{background:#fff3c4;border-bottom:2px solid #e2c95a}
 #teamBar .in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -845,7 +848,7 @@ function laneHtml(m){
   return '<article class="lane' + (m.on ? '' : ' off') + '" data-meat="' + m.id + '" style="--c:' + c[0] + '">'
     + '<header>' + tagHtml(m) + '<input class="mname" data-k="name" value="' + esc(m.name) + '" aria-label="Category name" maxlength="40">'
     + '<button type="button" class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
-    + '<div class="turnrow"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(tc === null ? '' : TIC.clock24(tc)) + '">'
+    + '<div class="turnrow' + (m.on && tc === null ? ' bad' : '') + '"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(tc === null ? '' : TIC.clock24(tc)) + '">'
     + '<select data-k="day" aria-label="Which day ' + esc(m.name) + ' turns in"><option value="0"' + (m.day === -1 ? '' : ' selected') + '>turn-in day</option><option value="-1"' + (m.day === -1 ? ' selected' : '') + '>the day before</option></select>'
     + '<label class="on"><input type="checkbox" data-k="on"' + (m.on ? ' checked' : '') + '> Cooking this</label></div>'
     + lastHtml
@@ -892,7 +895,9 @@ function renderBoard(){
   var tw = TIC.turnWarnings(c);
   if(tw.length) notes += '<p class="note warn"><b>Check your turn-in times:</b> ' + esc(tw.join('; ')) + '.</p>';
   if(tl.dst) notes += '<p class="note warn"><b>The clocks change during this cook.</b> Times below are real clock times, so each step still gets its full cook time.</p>';
-  if(tl.bad.length) notes += '<p class="note warn">' + tl.bad.length + ' step' + (tl.bad.length === 1 ? ' has a time' : 's have times') + ' this can\'t read (marked in red above). Use hours:minutes, like 3:30.</p>';
+  var badTurns = tl.bad.filter(function(x){ return x.what === 'turn'; }), badSteps = tl.bad.filter(function(x){ return x.what !== 'turn'; });
+  if(badTurns.length) notes += '<p class="note warn"><b>Missing turn-in time:</b> set a turn-in time for ' + esc(badTurns.map(function(x){ return x.name || 'category'; }).join(', ')) + ' above so its steps appear on the clock.</p>';
+  if(badSteps.length) notes += '<p class="note warn">' + badSteps.length + ' step' + (badSteps.length === 1 ? ' has a time' : 's have times') + ' this can\'t read (marked in red above). Use hours:minutes, like 3:30.</p>';
   if(+c.gap && tl.rows.length){
     var pairs = cl.filter(function(x){ return !(x.a.isTurn && x.b.isTurn); });
     notes += pairs.length ? '<p class="note warn"><b>' + pairs.length + ' place' + (pairs.length === 1 ? '' : 's') + ' where two jobs are less than ' + esc(c.gap) + ' min apart.</b> Fine with two cooks; with one, move a step.</p>'
@@ -1070,7 +1075,7 @@ function teamLink(){
   var p = passCode();
   return SITE + (p ? '?via=' + p : '') + '#t=' + TIC.pack(C());
 }
-function newContest(c){ S.cur = c; S.curEdited = false; S.fromTeam = false; DRAFT = {}; DRAFT_ID = null; }
+function newContest(c){ S.cur = c; S.curEdited = false; S.fromTeam = false; DRAFT = {}; DRAFT_ID = null; var lm = $('logMsg'); if(lm) lm.textContent = ''; }
 function unlogged(){ return S.curEdited && !logEntry(C().id); }
 /* free backup (r1 #6): iPhone Safari clears a site's storage after 7 days without a visit */
 function backup(){
@@ -1104,7 +1109,7 @@ function doIcs(){
 }
 
 /* ---------- live clock ---------- */
-var LIVE = {on:false, timer:0, last:0, sound:true, wake:null, actx:null};
+var LIVE = {on:false, timer:0, last:0, sound:true, wake:null, actx:null, opener:null};
 function doneMap(){ var id = C().id + '_' + (C().date || 'x'); return S.done[id] || (S.done[id] = {}); }   // per contest and date (r1 #7)
 function beep(times){
   if(!LIVE.sound) return;
@@ -1137,11 +1142,11 @@ function renderLiveWarn(){
     if(diff < 0 || diff > 2) t = 'The turn-in day is set to ' + dateText(d) + ', so nothing rings until then. ' + t; }   // r1 #12
   $('liveWarn').textContent = t + 'Alarms ring only while this page is open. iPhone: turn the silent switch off. Press "Test the alarm" before you sleep.';
 }
-function startLive(){
+function startLive(opener){
   var c = C();
   if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, or click "Set to today" above to run the clock now.'); $('cDate').focus(); return; }
   if(!compute().rows.length){ say('Nothing to ring yet: turn on a meat and give it a turn-in time.'); return; }
-  LIVE.on = true; LIVE.last = nowMs(); LIVE.sig = ''; $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
+  LIVE.on = true; LIVE.last = nowMs(); LIVE.sig = ''; LIVE.opener = opener || $('btnLive'); $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
   document.body.style.overflow = 'hidden';
   beep(1);   // unlocks sound on phones: it has to start from a tap
   try{ if(window.Notification && Notification.permission === 'default' && navigator.serviceWorker && navigator.serviceWorker.controller) Notification.requestPermission(); }catch(e){}
@@ -1169,8 +1174,8 @@ function tick(){
   if(sig !== LIVE.sig){
     LIVE.sig = sig;
     var shown = st.due.slice(0, 3);
-    $('liveDue').innerHTML = shown.map(function(x){ var m = meatById(x.r.meat); return '<div class="dueItem">' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '<br><small>due ' + esc(TIC.dayLabel(c.date, x.r.min)) + ' ' + clockLabel(x.r.min) + '</small></span><button class="btn small" data-done="' + x.r.step + '">Done</button></div>'; }).join('')
-      + (st.due.length > 1 ? '<div class="row">' + (st.due.length > 3 ? '<span>+' + (st.due.length - 3) + ' more due</span>' : '') + '<button class="btn ghost small" id="btnAllDone">Mark all ' + st.due.length + ' done</button></div>' : '');
+    $('liveDue').innerHTML = shown.map(function(x){ var m = meatById(x.r.meat); return '<div class="dueItem">' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '<br><small>due ' + esc(TIC.dayLabel(c.date, x.r.min)) + ' ' + clockLabel(x.r.min) + '</small></span><button type="button" class="btn small" data-done="' + x.r.step + '">Done</button></div>'; }).join('')
+      + (st.due.length > 1 ? '<div class="row">' + (st.due.length > 3 ? '<span>+' + (st.due.length - 3) + ' more due</span>' : '') + '<button type="button" class="btn ghost small" id="btnAllDone">Mark all ' + st.due.length + ' done</button></div>' : '');
     $('liveNext').innerHTML = nx ? '<div class="lbl">Next · ' + esc(TIC.dayLabel(c.date, nx.r.min)) + ' ' + clockLabel(nx.r.min) + '</div><div class="what">' + esc(nx.r.label) + (nx.r.isTurn ? '' : ' · ' + esc(nx.r.meatName)) + '</div><div class="cd" id="liveCd"></div>'
       : '<div class="what">' + (st.over ? 'All turned in. Good luck at awards.' : 'Last step is due.') + '</div>';
     $('liveList').innerHTML = st.next.slice(1, 9).map(function(x){ var m = meatById(x.r.meat); return '<li class="' + (dm[x.r.step] ? 'done' : '') + '"><span class="t">' + clockLabel(x.r.min) + '</span>' + (m ? tagHtml(m) : '') + '<span>' + esc(x.r.label) + '</span></li>'; }).join('');
@@ -1192,8 +1197,8 @@ document.addEventListener('input', function(e){
   var lane = t.closest && t.closest('.lane'); if(lane){
     var m = meatById(lane.getAttribute('data-meat')); if(!m) return;
     var k = t.getAttribute('data-k'), sk = t.getAttribute('data-s');
-    if(k === 'name'){ m.name = t.value.slice(0, 40); edited('mname:' + m.id); afterEdit(); var tg = lane.querySelector('header .tag'); if(tg) tg.textContent = letterOf(m); return; }
-    if(k === 'turn'){ if(!t.value) return; m.turn = t.value; edited('turn:' + m.id, true); afterEdit(); refreshLaneClocks(m); return; }
+    if(k === 'name'){ m.name = t.value.slice(0, 40); edited('mname:' + m.id); afterEdit(); var tg = lane.querySelector('header .tag'), ltr = letterOf(m); if(tg) tg.textContent = ltr; var db = lane.querySelector('[data-delmeat]'); if(db){ db.title = 'Remove ' + (m.name || 'category'); db.setAttribute('aria-label', 'Remove ' + (m.name || 'category')); } var ds = lane.querySelector('[data-k=day]'); if(ds) ds.setAttribute('aria-label', 'Which day ' + (m.name || 'category') + ' turns in'); var scCard = document.querySelector('[data-sc="' + m.id + '"]'); if(scCard){ var sh = scCard.querySelector('h3'), stg = scCard.querySelector('.tag'); if(sh) sh.textContent = m.name; if(stg) stg.textContent = ltr; } return; }
+    if(k === 'turn'){ if(!t.value) return; m.turn = t.value; edited('turn:' + m.id, true); afterEdit(); refreshLaneClocks(m); var trw = lane.querySelector('.turnrow'); if(trw) trw.classList.toggle('bad', m.on && TIC.parseClock(m.turn) === null); return; }
     if(k === 'on' || k === 'day') return;   // change handler
     var tr = t.closest('.srow'), s = null; if(tr) m.steps.forEach(function(x){ if(x.id === tr.getAttribute('data-step')) s = x; });
     if(!s) return;
@@ -1224,11 +1229,11 @@ document.addEventListener('click', function(e){
   var c = C();
   if(t.id === 'buyLink'){ buyClick(e, t, 'month'); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
-  if(t.id === 'btnLive' || t.id === 'btnLive2'){ startLive(); return; }
+  if(t.id === 'btnLive' || t.id === 'btnLive2'){ startLive(t); return; }
   if(t.id === 'btnUndo'){ var u = UNDO; UNDO = null; $('toast').classList.remove('on'); if(u) u(); return; }
   if(t.id === 'btnBackup'){ backup(); return; }
   if(t.id === 'btnRestore'){ $('restoreFile').click(); return; }
-  if(t.id === 'btnLiveClose'){ stopLive(); $('btnLive').focus(); return; }
+  if(t.id === 'btnLiveClose'){ stopLive(); (LIVE.opener || $('btnLive')).focus(); return; }
   if(t.id === 'btnSound'){ LIVE.sound = !LIVE.sound; t.textContent = LIVE.sound ? 'Sound on' : 'Sound off'; t.setAttribute('aria-pressed', String(LIVE.sound)); return; }
   if(t.id === 'btnTest'){ var keep = LIVE.sound; LIVE.sound = true; ring({kind:'now', r:{label:'Test alarm', meatName:'', step:'test', isTurn:true}}); LIVE.sound = keep; track('sound-test'); return; }
   if(t.id === 'btnPrint' || t.id === 'btnPrint2'){ printSheet(); return; }
@@ -1240,7 +1245,7 @@ document.addEventListener('click', function(e){
     var lines = [(c.name || 'Contest timeline') + (c.date ? ' (' + dateText(c.date) + ')' : '')], curD = null;
     tlTxt.rows.forEach(function(r){
       var d = TIC.dayLabel(c.date, r.min);
-      if(d !== curD){ lines.push('', d.toUpperCase()); curD = d; }
+      if(d !== curD){ var mdTxt = TIC.isoValid(c.date) ? ' ' + new Date(Date.UTC(+c.date.slice(0, 4), +c.date.slice(5, 7) - 1, +c.date.slice(8, 10) + TIC.dayOffset(r.min))).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}) : ''; lines.push('', (d + mdTxt).toUpperCase()); curD = d; }
       lines.push(clockLabel(r.min) + '  [' + r.meatName + '] ' + r.label + (r.isTurn ? ' (TURN-IN)' : ' (-' + TIC.fmtHM(r.before) + ')'));
     });
     copyText(lines.join('\n')).then(function(ok){ say(ok ? 'Timeline copied as plain text — ready to paste into a group text.' : 'Couldn\'t copy text.'); });
@@ -1340,7 +1345,7 @@ function openTeamLink(){
 }
 window.addEventListener('hashchange', openTeamLink);
 document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape' && LIVE.on){ stopLive(); $('btnLive').focus(); return; }
+  if(e.key === 'Escape' && LIVE.on){ stopLive(); (LIVE.opener || $('btnLive')).focus(); return; }
   if(e.key === 'Enter' && e.target && e.target.id === 'proKey'){ e.preventDefault(); unlock(); }
 });
 
