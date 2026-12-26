@@ -35,6 +35,10 @@ p{margin:0 0 10px}
 a{color:var(--ember2)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header.top :focus-visible,.board :focus-visible,#proSec :focus-visible,#liveView :focus-visible,#toast :focus-visible{outline-color:#ffb27a}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ember);color:#fff;font-weight:700;padding:12px 16px;border:2px solid #fbf2e4;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0;top:0}
 .top{background:var(--char);color:#fbf2e4;border-bottom:6px solid var(--ember)}
 .top .in{max-width:1060px;margin:0 auto;padding:26px 16px 22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
 .top h1{font-size:64px;color:#fff}
@@ -85,6 +89,7 @@ textarea{min-height:64px;resize:vertical}
 .srow .bfc small{display:none;font-size:13px;font-weight:700;color:var(--ink2)}
 .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .quick .btn.ghost{background:transparent;color:#fbf2e4;border-color:#bfb2a2}
+.quick .btn.ghost:hover{background:var(--char2);color:#fff;border-color:#fbf2e4}
 .lane .turnrow select{width:auto;min-height:40px;padding:6px 8px}
 .srow.bad input.bf{border-color:var(--warn);background:var(--warnBg)}
 .addStep{margin:8px 10px 12px}
@@ -122,14 +127,18 @@ textarea{min-height:64px;resize:vertical}
 .entry th{font-size:13px}
 #proSec{margin-top:40px;background:var(--char);color:#fbf2e4;border-radius:16px;padding:24px;border-top:8px solid var(--ember)}
 #proSec h2{color:#fff}
-#proSec a{color:#ffb27a}
+#proSec a:not(.btn){color:#ffb27a}
+#proSec a.btn{color:#fff}
+#proSec a.btn:hover{background:var(--ember2);color:#fff}
 #proSec .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
 #proSec ul{padding-left:20px;margin:8px 0 12px}
 #proSec li{margin:4px 0}
 .plans{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
-.plan{background:var(--char2);border:1.5px solid var(--coal);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.plan{background:var(--char2);border:2px solid var(--ember);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .plan .price{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:46px;font-weight:900;color:#ff8a3d;line-height:1}
-.plan .btn{width:100%}
+.plan .btn{width:100%;font-size:18px;padding:12px 18px;min-height:48px}
+#btnUnlock{background:#fbf2e4;color:var(--ink);border-color:#fbf2e4}
+#btnUnlock:hover{background:#fff;color:var(--ink)}
 #proSec input{color:var(--ink)}
 #proSec .ok{color:#b9e6b0;font-weight:700}
 .err{color:var(--warn);font-weight:700}
@@ -171,9 +180,14 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
   #proSec .cols,.plans{grid-template-columns:1fr}
   .board li,#liveView ol li{grid-template-columns:86px auto 1fr;gap:8px;padding-left:10px;padding-right:10px}
   .board li .t,#liveView ol li .t{font-size:21px}
-  .srow{grid-template-columns:118px minmax(0,1fr) 36px;grid-template-areas:"lab lab x" "bf ck ck"}
+  .btn.small{min-height:44px;padding:8px 14px}
+  .x{width:44px;height:44px}
+  .srow{grid-template-columns:124px minmax(0,1fr) 44px;grid-template-areas:"lab lab x" "bf ck ck"}
   .srow .bfc small{display:inline}
-  .srow .bf{width:64px}
+  .srow .bf{width:68px}
+  .srow input,.lane > header input.mname,.lane .turnrow select,input[type=text],input[type=date],input[type=time],input[type=email],input:not([type]),select{min-height:44px}
+  .lane .on{min-height:44px;padding:4px 2px}
+  footer.site a{display:inline-block;padding:12px 2px}
   .srow .lab{grid-area:lab} .srow .bfc{grid-area:bf} .srow .ckc{grid-area:ck;flex-direction:row;align-items:center;gap:8px} .srow .xc{grid-area:x}
   .srow.head{display:none}
   .phint{display:block}
@@ -202,17 +216,18 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
 </style>
 </head>
 <body>
-<div id="teamBar" hidden><div class="in"><p id="teamMsg"></p><button class="btn small" id="btnTeamUse">Use this timeline</button><button class="btn ghost small" id="btnTeamKeep">Keep mine</button></div></div>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="teamBar" role="region" aria-label="Shared team timeline" hidden><div class="in"><p id="teamMsg"></p><button type="button" class="btn small" id="btnTeamUse">Use this timeline</button><button type="button" class="btn ghost small" id="btnTeamKeep">Keep mine</button></div></div>
 <p id="inApp" hidden class="note warn" style="margin:0;border-radius:0">You're in an app's built-in browser, which may forget your timeline. Open this page in Safari or Chrome to keep it.</p>
 <header class="top"><div class="in">
   <div>
     <h1>Turn-In <b>Clock</b></h1>
     <p>Your BBQ contest timeline, counted back from turn-in. Put every meat on one clock, see where two jobs land at once, print it for the trailer, let it ring during the cook, and fix it when the scores come back.</p>
-    <div class="quick"><button class="btn" id="btnLive2">Start the clock</button><button class="btn ghost" id="btnPrint2">Print the sheet</button></div>
+    <div class="quick"><button type="button" class="btn" id="btnLive2">Start the clock</button><button type="button" class="btn ghost" id="btnPrint2">Print the sheet</button></div>
   </div>
   <div class="stub" aria-hidden="true">Typical day<span>12:00</span>12:30 · 1:00 · 1:30</div>
 </div></header>
-<main>
+<main id="main" tabindex="-1">
   <section aria-labelledby="hContest">
     <h2 id="hContest">The contest</h2>
     <div class="panel">
@@ -223,7 +238,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
         <div class="f sm"><label for="cHeads">Heads-up alarm</label><select id="cHeads"><option value="0">Only at the time</option><option value="5">5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select></div>
       </div>
       <p style="margin:10px 0 0">Starts from a KCBS-style day (chicken 12:00, ribs 12:30, pork 1:00, brisket 1:30) and a sample set of steps. Change every time and step to your own; your organizer's turn-in times come first.</p>
-      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnNewContest">Reset to KCBS sample</button><button class="btn ghost small" id="btnStartBlank">Clear sample / start blank</button><button class="btn ghost small" id="btnNextSat">Set turn-in to next Saturday</button><button class="btn ghost small" id="btnToday">Set to today</button></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="btnNewContest">Reset to KCBS sample</button><button type="button" class="btn ghost small" id="btnStartBlank">Clear sample / start blank</button><button type="button" class="btn ghost small" id="btnNextSat">Set turn-in to next Saturday</button><button type="button" class="btn ghost small" id="btnToday">Set to today</button></div>
     </div>
   </section>
 
@@ -231,23 +246,23 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
     <h2 id="hLanes">Each meat, counted back from its turn-in</h2>
     <p>Type how long before turn-in each step happens (<b>3:30</b> = three and a half hours before), or set the clock time and the tool works out the rest.</p>
     <div class="lanes" id="lanes"></div>
-    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnAddMeat">+ Add a category (ancillary, dessert…)</button></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="btnAddMeat">+ Add a category (ancillary, dessert…)</button></div>
   </section>
 
   <section aria-labelledby="hSheet">
     <h2 id="hSheet">Every step on one clock</h2>
     <div class="sheetWrap">
       <div>
-        <div id="sheetNotes"></div>
+        <div id="sheetNotes" aria-live="polite"></div>
         <div class="board" id="board"></div>
       </div>
       <div class="actions">
-        <button class="btn" id="btnLive">Start the clock</button>
+        <button type="button" class="btn" id="btnLive">Start the clock</button>
         <p>Rings at every step while this screen is open. Keep the phone on the charger with the screen on.</p>
-        <button class="btn ghost" id="btnPrint">Print the trailer sheet</button>
-        <button class="btn ghost" id="btnTeam">Copy a link for the team</button>
-        <button class="btn ghost" id="btnCopyText">Copy timeline as text</button>
-        <button class="btn ghost pro" id="btnIcs">Add to phone calendar</button>
+        <button type="button" class="btn ghost" id="btnPrint">Print the trailer sheet</button>
+        <button type="button" class="btn ghost" id="btnTeam">Copy a link for the team</button>
+        <button type="button" class="btn ghost" id="btnCopyText">Copy timeline as text</button>
+        <button type="button" class="btn ghost pro" id="btnIcs">Add to phone calendar</button>
         <p>Every step as an iPhone or Mac Calendar alarm, so it rings overnight with the phone locked.</p>
       </div>
     </div>
@@ -259,8 +274,8 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
     <div class="panel">
       <div class="scoreGrid" id="scoreGrid"></div>
       <div class="row"><div class="f"><label for="sNote">The whole day (weather, cooker, what went wrong)</label><textarea id="sNote" maxlength="600"></textarea></div></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="btnSaveLog">Save to my logbook</button><button class="btn ghost pro" id="btnCsv">Download the season (CSV)</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnBackup">Download a backup</button><button class="btn ghost small" id="btnRestore">Restore a backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn" id="btnSaveLog">Save to my logbook</button><button type="button" class="btn ghost pro" id="btnCsv">Download the season (CSV)</button></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn ghost small" id="btnBackup">Download a backup</button><button type="button" class="btn ghost small" id="btnRestore">Restore a backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
       <p id="logMsg" aria-live="polite" style="margin-top:8px"></p>
     </div>
     <div class="log" id="logList"></div>
@@ -284,7 +299,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
         </div>
         <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt. Cancel on Whop before the free month is up and you pay nothing · 30-day refund guarantee.</p>
         <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
-        <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="background:#fbf2e4">Unlock Pro</button></div>
+        <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
         <p id="proMsg" aria-live="polite"></p>
       </div>
     </div>
@@ -292,7 +307,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
 
   <section aria-labelledby="hShare" style="margin-top:28px">
     <h2 id="hShare" style="font-size:26px">Know a team that still does this on paper?</h2>
-    <div class="row"><button class="btn ghost" id="btnShare">Copy a link to send them</button></div>
+    <div class="row"><button type="button" class="btn ghost" id="btnShare">Copy a link to send them</button></div>
   </section>
 
   <footer class="site">
@@ -304,11 +319,11 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
 
 <div id="liveView" hidden role="dialog" aria-modal="true" aria-labelledby="liveTitle"><div class="in">
   <div class="bar"><h2 id="liveTitle" style="font-size:24px;color:#ffb27a"></h2>
-    <div class="row"><button class="btn ghost small" id="btnSound" aria-pressed="true">Sound on</button><button class="btn ghost small" id="btnTest">Test the alarm</button><button class="btn ghost small" id="btnLiveClose">Close</button></div></div>
+    <div class="row"><button type="button" class="btn ghost small" id="btnSound" aria-pressed="true">Sound on</button><button type="button" class="btn ghost small" id="btnTest">Test the alarm</button><button type="button" class="btn ghost small" id="btnLiveClose">Close</button></div></div>
   <div class="now" id="liveNow">--:--</div>
   <p class="warnline" id="liveWarn"></p>
   <div class="nextBox" id="liveNext"></div>
-  <div class="due" id="liveDue"></div>
+  <div class="due" id="liveDue" aria-live="polite"></div>
   <ol id="liveList"></ol>
 </div></div>
 <div id="printArea"></div>
@@ -797,7 +812,7 @@ function colorOf(m){
 }
 var LETTER = {chicken:'C', ribs:'R', pork:'P', brisket:'B'};
 function letterOf(m){ return (Object.prototype.hasOwnProperty.call(LETTER, m.key) && LETTER[m.key]) || (m.name || '?').trim().charAt(0).toUpperCase() || '?'; }
-function tagHtml(m){ var c = colorOf(m); return '<span class="tag' + (c[1] ? ' dark' : '') + '" style="background:' + c[0] + '">' + esc(letterOf(m)) + '</span>'; }
+function tagHtml(m){ var c = colorOf(m); return '<span class="tag' + (c[1] ? ' dark' : '') + '" aria-hidden="true" style="background:' + c[0] + '">' + esc(letterOf(m)) + '</span>'; }
 function meatById(id){ var f = null; C().meats.forEach(function(m){ if(m.id === id) f = m; }); return f; }
 function clockLabel(min){ return ((min % 1440) + 1440) % 1440 === 0 ? 'Midnight' : TIC.clock12(min); }
 function dateText(d){ return TIC.isoValid(d) ? new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) : ''; }
@@ -829,7 +844,7 @@ function laneHtml(m){
   var tc = TIC.parseClock(m.turn);
   return '<article class="lane' + (m.on ? '' : ' off') + '" data-meat="' + m.id + '" style="--c:' + c[0] + '">'
     + '<header>' + tagHtml(m) + '<input class="mname" data-k="name" value="' + esc(m.name) + '" aria-label="Category name" maxlength="40">'
-    + '<button class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
+    + '<button type="button" class="x" data-delmeat="' + m.id + '" title="Remove ' + esc(m.name) + '" aria-label="Remove ' + esc(m.name) + '">×</button></header>'
     + '<div class="turnrow"><label for="turn_' + m.id + '">Turn-in</label><input type="time" id="turn_' + m.id + '" data-k="turn" value="' + esc(tc === null ? '' : TIC.clock24(tc)) + '">'
     + '<select data-k="day" aria-label="Which day ' + esc(m.name) + ' turns in"><option value="0"' + (m.day === -1 ? '' : ' selected') + '>turn-in day</option><option value="-1"' + (m.day === -1 ? ' selected' : '') + '>the day before</option></select>'
     + '<label class="on"><input type="checkbox" data-k="on"' + (m.on ? ' checked' : '') + '> Cooking this</label></div>'
@@ -840,9 +855,9 @@ function laneHtml(m){
         return '<div class="srow' + (bad ? ' bad' : '') + '" data-step="' + s.id + '"><span class="lab"><input data-s="label" value="' + esc(s.label) + '" aria-label="Step" placeholder="What happens" maxlength="80"></span>'
           + '<span class="bfc"><input class="bf" data-s="before" value="' + esc(s.before) + '" placeholder="h:mm" autocomplete="off" aria-label="Hours and minutes before turn-in" title="Hours:minutes before turn-in, like 3:30"><small>before</small></span>'
           + '<span class="ckc"><input class="ck" type="time" data-s="clock" value="' + esc(ck.t) + '" aria-label="Clock time"><span class="dl">' + esc(dayText(s, ck)) + '</span></span>'
-          + '<span class="xc"><button class="x" data-delstep="' + s.id + '" aria-label="Remove step">×</button></span></div>';
+          + '<span class="xc"><button type="button" class="x" data-delstep="' + s.id + '" aria-label="Remove ' + esc(s.label || 'step') + '">×</button></span></div>';
       }).join('')
-    + '</div><button class="btn ghost small addStep" data-addstep="' + m.id + '">+ Step</button></article>';
+    + '</div><button type="button" class="btn ghost small addStep" data-addstep="' + m.id + '">+ Step</button></article>';
 }
 function renderLanes(){ compute(); $('lanes').innerHTML = C().meats.map(laneHtml).join(''); }
 function renderLane(m){ compute(); var el = document.querySelector('.lane[data-meat="' + m.id + '"]'); if(el) el.outerHTML = laneHtml(m); }
@@ -922,9 +937,9 @@ function renderLog(){
   $('logList').innerHTML = list.length ? '<h3 style="margin-top:8px">My logbook</h3>' + list.map(function(e){
     var rows = e.contest.meats.filter(function(m){ return e.scores[m.id]; }).map(function(m){ var s = e.scores[m.id]; return '<tr><td>' + esc(m.name) + '</td><td>' + esc(TIC.parseClock(m.turn) === null ? '' : TIC.clock12(TIC.parseClock(m.turn))) + '</td><td>' + esc(s.score) + '</td><td>' + esc(s.place) + '</td><td>' + esc(s.note) + '</td></tr>'; }).join('');
     return '<article class="entry"><h3>' + esc(e.contest.name || 'Contest') + (e.contest.date ? ' · ' + esc(dateText(e.contest.date)) : '') + '</h3>'
-      + (rows ? '<table><thead><tr><th>Meat</th><th>Turn-in</th><th>Score</th><th>Place</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table>' : '')
+      + (rows ? '<table><thead><tr><th scope="col">Meat</th><th scope="col">Turn-in</th><th scope="col">Score</th><th scope="col">Place</th><th scope="col">Note</th></tr></thead><tbody>' + rows + '</tbody></table>' : '')
       + (e.note ? '<p>' + esc(e.note) + '</p>' : '')
-      + '<div class="row"><button class="btn small" data-next="' + e.id + '">Use for my next contest</button><button class="btn ghost small" data-dellog="' + e.id + '">Delete</button></div></article>';
+      + '<div class="row"><button type="button" class="btn small" data-next="' + e.id + '">Use for my next contest</button><button type="button" class="btn ghost small" data-dellog="' + e.id + '">Delete</button></div></article>';
   }).join('') : '';
 }
 
@@ -1047,7 +1062,7 @@ function printSheet(){
   });
   $('printArea').innerHTML = '<h1>' + esc(c.name || 'Contest timeline') + '</h1><p class="sub">' + esc(dateText(c.date) || 'Turn-in day') + ' · Turn-ins: '
     + c.meats.filter(function(m){ return m.on && TIC.turnMin(m) !== null; }).map(function(m){ return esc(m.name) + ' ' + (m.day === -1 ? TIC.dayLabel(c.date, -1) + ' ' : '') + TIC.clock12(TIC.parseClock(m.turn)); }).join(', ') + '</p>'
-    + '<table><thead><tr><th></th><th>Time</th><th>Step</th><th>Before turn-in</th></tr></thead><tbody>' + body + '</tbody></table><p class="foot">Made with Turn-In Clock · samsbench.com/turn-in-clock</p>';
+    + '<table><thead><tr><th scope="col"><span class="sr-only">Done</span></th><th scope="col">Time</th><th scope="col">Step</th><th scope="col">Before turn-in</th></tr></thead><tbody>' + body + '</tbody></table><p class="foot">Made with Turn-In Clock · samsbench.com/turn-in-clock</p>';
   used('print');
   setTimeout(function(){ window.print(); }, 50);
 }
