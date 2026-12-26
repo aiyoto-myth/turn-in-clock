@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://samsbench.com/turn-in-clock/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#211a16">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23211a16'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23c2410c' stroke-width='3'/%3E%3Cpath d='M16 9v7l5 3' fill='none' stroke='%23fbf2e4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -105,6 +106,8 @@ textarea{min-height:64px;resize:vertical}
 .board li .clash{display:block;font-size:14px;font-weight:700;color:#ffd0b5}
 .board li.isclash{box-shadow:inset 5px 0 0 #ffb27a}
 .board .empty{padding:18px 16px}
+.board .summary{padding:10px 16px;background:var(--char2);border-bottom:1px solid var(--coal);font-size:15px;color:#e9dccb;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.board .summary b{color:#fff}
 .note{border-radius:10px;padding:10px 12px;font-size:16px;margin:0 0 12px}
 .note.warn{background:var(--warnBg);color:var(--warn);border:1px solid #f2b8a2}
 .note.ok{background:var(--okBg);color:var(--ok);border:1px solid #b7d6b1}
@@ -187,6 +190,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
   #printArea table{width:100%;border-collapse:collapse}
   #printArea th{text-align:left;font-size:10pt;border-bottom:2pt solid #000;padding:2pt 4pt}
   #printArea td{border-bottom:.6pt solid #777;padding:4pt 4pt;vertical-align:middle}
+  #printArea tr{page-break-inside:avoid;break-inside:avoid}
   #printArea td.t{font-weight:700;font-size:15pt;white-space:nowrap;width:1%}
   #printArea td.box{width:22pt}
   #printArea td.box span{display:inline-block;width:14pt;height:14pt;border:1.5pt solid #000}
@@ -219,7 +223,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
         <div class="f sm"><label for="cHeads">Heads-up alarm</label><select id="cHeads"><option value="0">Only at the time</option><option value="5">5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select></div>
       </div>
       <p style="margin:10px 0 0">Starts from a KCBS-style day (chicken 12:00, ribs 12:30, pork 1:00, brisket 1:30) and a sample set of steps. Change every time and step to your own; your organizer's turn-in times come first.</p>
-      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnNewContest">Start a new contest…</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnNewContest">Reset to KCBS sample</button><button class="btn ghost small" id="btnStartBlank">Clear sample / start blank</button><button class="btn ghost small" id="btnNextSat">Set turn-in to next Saturday</button><button class="btn ghost small" id="btnToday">Set to today</button></div>
     </div>
   </section>
 
@@ -242,6 +246,7 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
         <p>Rings at every step while this screen is open. Keep the phone on the charger with the screen on.</p>
         <button class="btn ghost" id="btnPrint">Print the trailer sheet</button>
         <button class="btn ghost" id="btnTeam">Copy a link for the team</button>
+        <button class="btn ghost" id="btnCopyText">Copy timeline as text</button>
         <button class="btn ghost pro" id="btnIcs">Add to phone calendar</button>
         <p>Every step as an iPhone or Mac Calendar alarm, so it rings overnight with the phone locked.</p>
       </div>
@@ -275,11 +280,11 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
       </div>
       <div id="proBuy">
         <div class="plans">
-          <div class="plan"><span><b>First month free</b>, then</span><span class="price" id="priceMonth">$3</span><span>a month. Cancel any time.</span><a class="btn" id="buyLink" href="#" target="_top">Try Pro free for a month</a></div>
+          <div class="plan"><span><b>First month free</b>, then</span><span class="price" id="priceMonth">$3</span><span>a month. Cancel any time.</span><a class="btn" id="buyLink" href="#" target="_blank" rel="noopener noreferrer">Try Pro free for a month</a></div>
         </div>
-        <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt. Cancel on Whop before the free month is up and you pay nothing.</p>
+        <p>Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt. Cancel on Whop before the free month is up and you pay nothing · 30-day refund guarantee.</p>
         <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
-        <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="background:#fbf2e4">Unlock Pro</button></div>
+        <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="background:#fbf2e4">Unlock Pro</button></div>
         <p id="proMsg" aria-live="polite"></p>
       </div>
     </div>
@@ -291,8 +296,8 @@ footer.site{margin-top:34px;font-size:15px;border-top:1px solid var(--line2);pad
   </section>
 
   <footer class="site">
-    <p><b>Your timelines stay in this browser.</b> Nothing you type is uploaded; it's saved on this device. iPhone Safari can clear it after 7 days without a visit, so download a backup after each contest (or add this page to your Home Screen). The team link carries the timeline inside the link itself.</p>
-    <p>Turn-In Clock is made by Sam's Bench · <a href="https://samsbench.com/">samsbench.com</a>. Not affiliated with KCBS or any sanctioning body.</p>
+    <p><b>Your timelines stay in this browser (never uploaded).</b> Saved on this device; anonymous click counts use GoatCounter and Pro email/gift checks contact our verification server. iPhone Safari can clear local storage after 7 days without a visit, so download a backup after each contest (or add this page to your Home Screen). The team link carries the timeline inside the link itself.</p>
+    <p>Turn-In Clock is made by Sam's Bench · <a href="https://samsbench.com/">All tools at samsbench.com</a>. Not affiliated with KCBS or any sanctioning body.</p>
     <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
   </footer>
 </main>
@@ -880,7 +885,9 @@ function renderBoard(){
   }
   $('sheetNotes').innerHTML = notes;
   if(!tl.rows.length){ $('board').innerHTML = '<p class="empty">Tick "Cooking this" on at least one meat and give it a turn-in time.</p>'; return; }
-  var out = '', curDay = null;
+  var firstRow = tl.rows[0], lastRow = tl.rows[tl.rows.length - 1], spanMin = (firstRow.at && lastRow.at) ? Math.round((lastRow.at - firstRow.at) / 6e4) : (lastRow.min - firstRow.min);
+  var activeMeats = c.meats.filter(function(m){ return m.on && TIC.turnMin(m) !== null; }).length;
+  var out = '<div class="summary"><span>First step: <b>' + esc(TIC.dayLabel(c.date, firstRow.min)) + ' ' + clockLabel(firstRow.min) + '</b></span><span>Last turn-in: <b>' + clockLabel(lastRow.min) + '</b></span><span>Total window: <b>' + TIC.fmtHM(Math.max(0, spanMin)) + '</b> (' + tl.rows.length + ' steps · ' + activeMeats + ' ' + (activeMeats === 1 ? 'meat' : 'meats') + ')</span></div>', curDay = null;
   tl.rows.forEach(function(r){
     var d = TIC.dayLabel(c.date, r.min);
     if(d !== curDay){ if(curDay !== null) out += '</ol>'; out += '<div class="day">' + esc(d) + (TIC.isoValid(c.date) ? ' ' + esc(new Date(Date.UTC(+c.date.slice(0, 4), +c.date.slice(5, 7) - 1, +c.date.slice(8, 10) + TIC.dayOffset(r.min))).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})) : '') + '</div><ol>'; curDay = d; }
@@ -980,18 +987,9 @@ function recheck(){
       else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); $('proMsg').innerHTML = '<span class="err">Your Pro plan has ended. Start it again below; your logbook is still here.</span>'; }
     }).catch(function(){});
 }
-/* The checkout is on another site: hand buy-click straight to count.js (not the queue) and go within about a second. */
-var buying = false;
-window.addEventListener('pageshow', function(){ buying = false; });
+/* Checkout opens in a new tab (target="_blank" rel="noopener noreferrer"), so this tab stays open and GoatCounter completes reliably. */
 function buyClick(e, a, kind){
-  if(e.ctrlKey || e.metaKey || e.shiftKey){ track('buy-click'); track('buy-' + kind); return; }
-  e.preventDefault(); if(buying) return; buying = true;
-  var url = a.href, names = SELFTEST ? ['buy-click.' + SRC, 'buy-' + kind + '.' + SRC] : (SRC ? ['buy-click.' + SRC, 'buy-click', 'buy-' + kind] : ['buy-click', 'buy-' + kind]);
-  var gc = window.goatcounter && window.goatcounter.count && !SKIP;
-  function hit(n){ try{ window.goatcounter.count({path:n, title:n, event:true}); }catch(err){} }
-  if(gc) names.forEach(function(n, i){ setTimeout(function(){ hit(n); }, i * 450); });
-  setTimeout(function(){ location.href = url; }, gc ? names.length * 450 : 150);
-  setTimeout(function(){ buying = false; }, 3000);
+  track('buy-click'); track('buy-' + kind);
 }
 $('buyLink').addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track('buy-month'); } });
 
@@ -1126,7 +1124,7 @@ function renderLiveWarn(){
 }
 function startLive(){
   var c = C();
-  if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, so the clock knows which day each step is.'); $('cDate').focus(); return; }
+  if(!TIC.isoValid(c.date)){ say('Set the turn-in day first, or click "Set to today" above to run the clock now.'); $('cDate').focus(); return; }
   if(!compute().rows.length){ say('Nothing to ring yet: turn on a meat and give it a turn-in time.'); return; }
   LIVE.on = true; LIVE.last = nowMs(); LIVE.sig = ''; $('liveView').hidden = false; $('liveTitle').textContent = c.name || 'Contest clock';
   document.body.style.overflow = 'hidden';
@@ -1221,6 +1219,32 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnPrint' || t.id === 'btnPrint2'){ printSheet(); return; }
   if(t.id === 'btnIcs'){ doIcs(); return; }
   if(t.id === 'btnTeam'){ var L = teamLink(); if(L.length > 60000){ say('This timeline is too long for one link. Shorten some step names or remove unused categories.'); return; } copyText(L).then(function(ok){ say(!ok ? 'Couldn\'t copy. Long-press to copy: ' + L.slice(0, 60) + '…' : L.length > 8000 ? 'Copied, but this link is very long (' + L.length + ' characters): some text apps cut it. Email it, or shorten long step names.' : 'Team link copied. Send it to your team: it opens this timeline on their phone.'); }); used('team-link'); return; }
+  if(t.id === 'btnCopyText'){
+    var tlTxt = compute();
+    if(!tlTxt.rows.length){ say('Nothing to copy yet: turn on a meat and give it a turn-in time.'); return; }
+    var lines = [(c.name || 'Contest timeline') + (c.date ? ' (' + dateText(c.date) + ')' : '')], curD = null;
+    tlTxt.rows.forEach(function(r){
+      var d = TIC.dayLabel(c.date, r.min);
+      if(d !== curD){ lines.push('', d.toUpperCase()); curD = d; }
+      lines.push(clockLabel(r.min) + '  [' + r.meatName + '] ' + r.label + (r.isTurn ? ' (TURN-IN)' : ' (-' + TIC.fmtHM(r.before) + ')'));
+    });
+    copyText(lines.join('\n')).then(function(ok){ say(ok ? 'Timeline copied as plain text — ready to paste into a group text.' : 'Couldn\'t copy text.'); });
+    return;
+  }
+  if(t.id === 'btnToday' || t.id === 'btnNextSat'){
+    var dNow = new Date(nowMs());
+    if(t.id === 'btnNextSat'){ var add = (6 - dNow.getDay() + 7) % 7; if(add === 0) add = 7; dNow = new Date(dNow.getFullYear(), dNow.getMonth(), dNow.getDate() + add); }
+    var iso = dNow.getFullYear() + '-' + ('0' + (dNow.getMonth() + 1)).slice(-2) + '-' + ('0' + dNow.getDate()).slice(-2);
+    c.date = iso; $('cDate').value = iso; edited('date:c'); afterEdit(); C().meats.forEach(refreshLaneClocks);
+    say('Turn-in day set to ' + dateText(iso) + '.');
+    return;
+  }
+  if(t.id === 'btnStartBlank'){
+    if(!confirm('Clear the sample and start with one blank meat? Your logbook stays.')) return;
+    var bc = TIC.blankContest(''); bc.meats = [{id:TIC.id('m'), key:'', name:'Meat 1', turn:'12:00', day:0, on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'4:00'}, {id:TIC.id('s'), label:'Box & turn in', before:'0:15'}]}];
+    newContest(bc); save(); renderAll(); track('new-contest'); say('Started a clean timeline. Click "Reset to KCBS sample" any time to restore the 4-meat template.');
+    return;
+  }
   if(t.id === 'btnShare'){ var L2 = shareLink(); copyText(L2).then(function(ok){ say(ok ? 'Link copied. Paste it into a text, email or group post.' : 'Couldn\'t copy. The link is ' + L2); }); trackOnce('share-copy'); return; }
   if(t.id === 'btnAddMeat'){
     c.meats.push({id:TIC.id('m'), key:'', name:'Ancillary', turn:'', day:0, on:true, steps:[{id:TIC.id('s'), label:'On the cooker', before:'2:00'}, {id:TIC.id('s'), label:'Box it', before:'0:15'}]});
@@ -1300,6 +1324,10 @@ function openTeamLink(){
   $('teamBar').hidden = false;
 }
 window.addEventListener('hashchange', openTeamLink);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && LIVE.on){ stopLive(); $('btnLive').focus(); return; }
+  if(e.key === 'Enter' && e.target && e.target.id === 'proKey'){ e.preventDefault(); unlock(); }
+});
 
 /* another tab saved: take it before anything here is handled */
 window.addEventListener('storage', function(e){
